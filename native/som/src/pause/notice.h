@@ -5,6 +5,7 @@
 #include "system/types.h"
 
 void notice_update(void);               /* in every update, after controls_read() */
+void notice_say(const char *words);      /* for two seconds: what F5 or F6 did */
 void notice_draw(bool hidden);
 
 #endif

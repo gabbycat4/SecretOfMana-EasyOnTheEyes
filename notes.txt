@@ -285,3 +285,29 @@ STEP 5c, put in Dec 30, not yet built or seen on the real PC
     where it is when he stands just as that way runs out (halts): it only ever goes forward. Among enemies the leader is now the middle of 6 places, not 4.
   TESTED: 23 stops in Northtown, leader and followers: head came back by 2.5 to 3.6 dots each time -> 0.0, once 0.2.
     SOM_GLIDE=0: 407 of 407, in fights 501 of 501. --ahead-check: nothing. Real build: links, no warnings.
+
+
+## STEP 5c ON THE REAL PC: DONE (Dec 30)
+She says: "Yeah, it looks good." Committed and pushed (game a4c2c7a, engine ac18428). She plays on Strong ("same for Mega Man 2 as I have that on strong"), and wants
+Off as the usual one for everybody else.
+
+## STEP 6, SAVE STATES, put in Dec 30, not yet built or seen on the real PC
+Still softening: Off is the usual one now. The order in the file is Off, Light, Medium, Strong; eyes.sav is version 2. An older file is turned over once: Strong stays Strong,
+Light stays Light, everything else becomes Off (Medium was the usual one, and nobody can tell whether it was chosen).
+
+Save states, one for one from Chrono Trigger:
+- quick.sav (F5 or L2 saves, F6 or R2 loads, at once, with a small note for 2 seconds), state1 to state9.sav, undo.sav. src/save/quick_save.c, pause/slots_page.c, pause/pause.c.
+- Green: the very moment. Yellow: another build made it; begins at the way in (the door used last, or the field landed on) with everything they had. Dim: another build, made in an
+  event, a flight or a boss's fight; cannot be loaded. Empty is dim too.
+- The head (896 bytes, form 2) is the same in every build. In it: what the lists show, the date, a copy as the game's own saving writes it, and the way in (WayIn, system/step.h).
+  Older quick.sav files (form 1, "Quick save" of before) are shown dim, "No date".
+- Undo is written before every load, but not on the title. Loading Undo swaps the two.
+- Instead of the time played (this game does not count it) a row has the place.
+- START WAS ON R2 in this game. It is on the right stick now (pressed down). An "options" file from before is changed once; whoever puts Start back on R2 afterwards keeps it, and R2 then
+  does not load. Start is only: join or leave as 2nd/3rd player, and the map in flight.
+- Not in a network game. Only the first player's controller.
+Trap found: beginning a place without the title crashed, as the text machine had no text (g.text_pointer NULL): the title's menu always leaves one behind. StartFromCopy() does so too.
+Measured (test machine, no sound to be heard there): exact load in Northtown: same state byte for byte after 30 more steps and the same picture; in a ring menu and in Flammie's flight: same picture; Undo swaps;
+place load against the title's own loading: same but for the clock and random numbers; place load out of an open ring, an event, with a hero down (he stands up with 1 HP), landed fields. No bright picture in between:
+dark at once, then the game's own fade. SOM_GLIDE=0 is still the author's picture (407 of 407, 501 of 501); --ahead-check says nothing. Triggers, old options and old eyes.sav: tested alone.
+NOT tested: the page with a real controller, and whether the music begins right after a yellow load.

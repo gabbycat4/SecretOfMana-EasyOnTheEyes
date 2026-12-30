@@ -5,6 +5,7 @@
 
 #include "actor/actor.h"
 #include "audio/sound.h"
+#include "engine/events.h"
 #include "engine/map_run.h"
 #include "menu/menu_loop.h"
 #include "menu/staff_roll.h"
@@ -193,6 +194,29 @@ Progress MenuTitleChoice(void)
     ActorResetAll((u8)save_loaded_sum());
     BootEnterGame(g.saved_map);
     return WAITING;
+}
+
+void StartFromCopy(const u8 *copy, WayIn way)
+{
+    enum { DOORS = EVENT_PLACES - EVENT_DOORS, ANY_DOOR = 1 };
+    static const u8 all_said[] = { 0 };         /* the end of a text: where the menu's last one leaves it */
+
+    TextResetSteps();                   /* as the menu of the title begins and ends */
+    TextLeaveMenu();
+    g.text_pointer = all_said;
+    clear_for_title();
+    save_take_copy(copy);
+    ActorResetAll((u8)save_loaded_sum());
+    if (way.door < DOORS) {
+        BootEnterGame(way.door);
+        return;
+    }
+    BootEnterGame(ANY_DOOR);            /* the field they landed on has none */
+    g.door_number = way.door;
+    g.map_number = way.map;
+    g.map_next_x = way.x;
+    g.map_next_y = way.y;
+    g.arrive_facing = way.facing;
 }
 
 /* What a menu screen, or a choice in one, left behind. */

@@ -6,9 +6,9 @@
 #include "system/language.h"
 
 /* The file: its form's number, full screen, the keys, each player's buttons, low byte first, a byte that counts for nothing now, the
-   Language, and the filter. Older ones end before one of the last three. One of another form or length is left alone, and everything is as
+   Language, the filter, and 1 for one from when the triggers save and load (pause/pause.c). Older ones end before one of the last four. One of another form or length is left alone, and everything is as
    at first; so are the buttons and full screen where the bindings cannot stand. */
-enum { FORM = 1, HEAD = 2, OLD_SIZE = HEAD + BUTTONS + PLAYERS * BUTTONS * 2, LANGUAGE_AT = OLD_SIZE + 1, FILTER_AT, FILE_SIZE };
+enum { FORM = 1, HEAD = 2, OLD_SIZE = HEAD + BUTTONS + PLAYERS * BUTTONS * 2, LANGUAGE_AT = OLD_SIZE + 1, FILTER_AT, TRIGGERS_AT, FILE_SIZE };
 static const char FILE_NAME[] = "options";
 
 static bool full_screen = true;
@@ -30,6 +30,7 @@ void settings_save(void)
     }
     file[LANGUAGE_AT] = (u8)language_wanted();
     file[FILTER_AT] = cathode_ray;
+    file[TRIGGERS_AT] = 1;
     nshvc_save_write(FILE_NAME, file, sizeof file);
 }
 
@@ -49,6 +50,8 @@ static Language load(void)
         for (int i = 0; i < BUTTONS; i++, from += 2)
             b.on_controller[player][i] = (u16)(from[0] | from[1] << 8);
     }
+    if (size <= TRIGGERS_AT)
+        bindings_free_trigger(&b);
     if (bindings_take(&b))
         full_screen = file[1] != 0;
     cathode_ray = size > FILTER_AT && file[FILTER_AT] == 1;

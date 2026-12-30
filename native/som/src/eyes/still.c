@@ -12,7 +12,7 @@ static float shown;
 
 static float strength(void)
 {
-    static const float strengths[] = { [SOFTENING_MEDIUM] = 0.4f, [SOFTENING_STRONG] = 0.65f, [SOFTENING_OFF] = 0, [SOFTENING_LIGHT] = 0.25f };
+    static const float strengths[] = { [SOFTENING_OFF] = 0, [SOFTENING_LIGHT] = 0.25f, [SOFTENING_MEDIUM] = 0.4f, [SOFTENING_STRONG] = 0.65f };
 
     return glide_wanted() ? strengths[comfort_of(COMFORT_SOFTENING)] : 0;
 }

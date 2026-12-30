@@ -41,9 +41,9 @@ static const char *item_name(int item)
     case ITEM_RESUME:
         return SAYS("RESUME", "続ける", "Reprendre", "Weiterspielen");
     case ITEM_QUICK_SAVE:
-        return SAYS("QUICK SAVE", "クイックセーブ", "Sauvegarde rapide", "Schnell speichern");
+        return SAYS("SAVE STATE", "ステートセーブ", "Sauver l'instant", "Stand speichern");
     case ITEM_QUICK_LOAD:
-        return SAYS("QUICK LOAD", "クイックロード", "Chargement rapide", "Schnell laden");
+        return SAYS("LOAD STATE", "ステートロード", "Charger l'instant", "Stand laden");
     case ITEM_LEAVE:
         return SAYS("LEAVE GAME", "ゲームをぬける", "Quitter l'hôte", "Host verlassen");
     case ITEM_TITLE:
@@ -89,7 +89,7 @@ static const char *item_now(int item, const PanelLook *look)
         if (look->asked_again == item)
             return look->guests ? SAYS("KICK ALL?", "本当に?", "Exclure ?", "Alle weg?") : SAYS("SURE?", "本当に?", "Sûr ?", "Sicher?");
         return on_or_off(look->hosting);
-    case ITEM_CONTROLS: case ITEM_COMFORT: case ITEM_ADD_LANGUAGE:
+    case ITEM_QUICK_SAVE: case ITEM_QUICK_LOAD: case ITEM_CONTROLS: case ITEM_COMFORT: case ITEM_ADD_LANGUAGE:
         return SAYS("...", "‥", "...", "...");
     default:
         return look->asked_again == item ? SAYS("SURE?", "本当に?", "Sûr ?", "Sicher?") : "";

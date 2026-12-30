@@ -12,10 +12,10 @@ const u16 all_buttons[BUTTONS] = {
     BUTTON_L, BUTTON_R
 };
 
-/* On a controller the console's buttons by their places. Start is on the right trigger: the menu button pauses, and lets a
-   player in who does not play yet (pause/pause.c). */
+/* On a controller the console's buttons by their places. Start is on the right stick: the menu button pauses, and lets a
+   player in who does not play yet, and the triggers save and load (pause/pause.c). */
 #define ON_CONTROLLER \
-    { NSHVC_CTL_SOUTH, NSHVC_CTL_WEST, NSHVC_CTL_BACK, NSHVC_CTL_RT, NSHVC_CTL_UP, NSHVC_CTL_DOWN, NSHVC_CTL_LEFT, \
+    { NSHVC_CTL_SOUTH, NSHVC_CTL_WEST, NSHVC_CTL_BACK, NSHVC_CTL_RS, NSHVC_CTL_UP, NSHVC_CTL_DOWN, NSHVC_CTL_LEFT, \
       NSHVC_CTL_RIGHT, NSHVC_CTL_EAST, NSHVC_CTL_NORTH, NSHVC_CTL_LB, NSHVC_CTL_RB }
 enum { KEY_SHIFT = 0x10, KEY_RETURN = 0x0D, KEY_LEFT = 0x25, KEY_UP, KEY_RIGHT, KEY_DOWN };
 static const Bindings defaults = {
@@ -81,6 +81,20 @@ bool binding_on_controller_allowed(u16 on_controller)
 }
 
 const Bindings *bindings_now(void) { return &bound; }
+
+void bindings_free_trigger(Bindings *b)
+{
+    const int start = place_of(BUTTON_START);
+
+    for (int player = 0; player < PLAYERS; player++) {
+        bool taken = b->on_controller[player][start] != NSHVC_CTL_RT;
+
+        for (int i = 0; i < BUTTONS; i++)
+            taken |= b->on_controller[player][i] == NSHVC_CTL_RS;
+        if (!taken)
+            b->on_controller[player][start] = NSHVC_CTL_RS;
+    }
+}
 
 bool bindings_take(const Bindings *b)
 {

@@ -240,9 +240,11 @@ static bool turn_links_in(void *state, bool (*turn)(LinkWord *word))
     return good;
 }
 
+bool sound_state_ready(void) { return held && atomic_load(&driver_held_known); }
+
 bool sound_state_save(void *to)
 {
-    if (!held || !atomic_load(&driver_held_known))
+    if (!sound_state_ready())
         return false;
     memcpy(to, &driver_held, sizeof driver_held);
     return turn_links_in(to, link_pack);
@@ -264,4 +266,12 @@ void sound_go_on_from(const void *state)
     send(ORDER_STOP_ALL, 0, 0, 0);
     if (song_now != NO_SONG)
         send(ORDER_SONG, (u8)song_now, song_now_echo, FULL);
+}
+
+void sound_begin_anew(void)
+{
+    song_now = NO_SONG;
+    song_now_echo = 0;
+    last_third = 0;
+    sound_go_on_from(NULL);
 }

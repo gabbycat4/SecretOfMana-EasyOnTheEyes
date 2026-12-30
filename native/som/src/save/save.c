@@ -17,6 +17,7 @@
 #include "menu/record_setup.h"
 #include "plus/plus.h"
 #include "save/save_slot.h"
+#include "system/print.h"
 
 enum { FILE_SIZE = 8192, SLOT_SIZE = 1024, SECOND_COPY = 4096, LAST_SLOT = FILE_SIZE - 1 };
 enum { COPIES = 2 };
@@ -252,6 +253,17 @@ bool SaveLoadSlot(int slot)
     g.place_now = AFTER_LOADING;
     loaded_sum = data_u16(&copy[SAVED_SUM]);
     return true;
+}
+
+/* The same from a copy that is in none of the slots: a save state's. */
+void save_take_copy(const u8 *copy)
+{
+    enum { AFTER_LOADING = 0xFE };
+
+    save_slot_load(copy);
+    StatusPartyClear();
+    g.place_now = AFTER_LOADING;
+    loaded_sum = (u16)print_of(copy, SLOT_USED);
 }
 
 /*

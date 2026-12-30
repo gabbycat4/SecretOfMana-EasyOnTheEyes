@@ -50,6 +50,7 @@ static inline bool save_hero_there(int slot, int hero) { return save_slot(slot)-
 
 /* ---- saving, loading, a new game ---- */
 void SaveWriteSlot(int slot);                   /* the game as it is, with a new number, in both copies */
+void save_take_copy(const u8 *copy);            /* a copy as a slot has one (save/save_slot.h), into g */
 bool SaveLoadSlot(int slot);                    /* into g, and the slot is the last one used; false, and nothing loaded, when it is not good */
 /* All that a save holds, as before any game; then by g.menu_choice a new game, 0, or the list of the saved ones. Sets
    g.menu_next_screen and the mark that the screen is left. */

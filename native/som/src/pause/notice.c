@@ -17,10 +17,10 @@
 enum { SHOWN_FOR = 3 * 60, NOT_IN_THE_FIRST = 2 * 60 };         /* updates: the controllers there from the start are no news */
 enum { TEXT_SIZE = 56 };
 
-enum { NEWS = PLAYERS, WAITING_FOR, NOTICES };
+enum { NEWS = PLAYERS, WAITING_FOR, SAID, NOTICES };
 
 static char lines[NOTICES][TEXT_SIZE];
-static int updates, left, news_left;
+static int updates, left, news_left, said_left;
 static bool changed;
 static bool waits;                      /* the game waits for a player who chooses something in a picture of his own */
 
@@ -79,6 +79,15 @@ static void look_for_whom_it_waits(void)
     changed = true;
 }
 
+void notice_say(const char *words)
+{
+    enum { SHORTLY = 2 * 60 };
+
+    snprintf(lines[SAID], TEXT_SIZE, "%s", words);
+    said_left = SHORTLY;
+    changed = true;
+}
+
 void notice_update(void)
 {
     static Language said_in;
@@ -91,6 +100,10 @@ void notice_update(void)
         changed = true;
     if (news_left > 0 && --news_left == 0) {
         lines[NEWS][0] = 0;
+        changed = true;
+    }
+    if (said_left > 0 && --said_left == 0) {
+        lines[SAID][0] = 0;
         changed = true;
     }
     look_who_came();
@@ -145,7 +158,7 @@ void notice_draw(bool hidden)
     static Canvas canvas;
     static Sheet sheet;
 
-    if ((left == 0 && news_left == 0 && !waits) || hidden) {
+    if ((left == 0 && news_left == 0 && said_left == 0 && !waits) || hidden) {
         sheet_lift(OVERLAY_NOTICE);
         return;
     }

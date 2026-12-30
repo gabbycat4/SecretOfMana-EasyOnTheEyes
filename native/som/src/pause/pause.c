@@ -3,7 +3,8 @@
  *
  * Its own controls are fixed and never go through the bindings, so nothing bound can lock a player out: the arrows, the cross or the
  * stick move, Return or the lower button chooses, Escape, Backspace, the right button or the menu button go back, on any controller;
- * a click or a finger chooses what it is on. The quick save's card (card.h) takes the menu's place, and has the same controls.
+ * a click or a finger chooses what it is on. The card of a save state (card.h) takes the menu's place, and has the same controls.
+ * While the game is played F5 or the left trigger saves a state at once, and F6 or the right one loads it, without the menu.
  */
 #include "pause/pause.h"
 
@@ -27,6 +28,7 @@
 #include "pause/games.h"
 #include "pause/notice.h"
 #include "pause/panel.h"
+#include "pause/slots_page.h"
 #include "save/quick_save.h"
 #include "system/settings.h"
 #include "system/state.h"
@@ -57,6 +59,9 @@ static struct {
     bool on_controls;           /* the page of the controls is */
     bool on_comfort;            /* the page "Easy on the Eyes" */
     int comfort;                /* what is chosen there */
+    bool on_slots;              /* a list of the save states */
+    bool saves;                 /* that to save in, not that to load from */
+    int slot;                   /* what is chosen there, and what the card shows */
 } menu = { .awaiting = NOTHING, .asked_again = NOTHING };
 
 /* ---- the menu's own controls ---- */
@@ -196,7 +201,7 @@ static u32 items_there(void)
         there &= ~(1u << ITEM_CONTROLS);
     if (menu.on_title)
         there &= ~(1u << ITEM_TITLE | 1u << ITEM_QUICK_SAVE);
-    if (quick_save_there() == QUICK_SAVE_NONE)
+    if (!quick_save_any())
         there &= ~(1u << ITEM_QUICK_LOAD);
     if (session_state() != SESSION_HOSTS && !session_can_host())
         there &= ~(1u << ITEM_HOST);
@@ -245,6 +250,7 @@ static void open_menu(int player, bool on_title)
     menu.on_games = false;
     menu.on_controls = false;
     menu.on_comfort = false;
+    menu.on_slots = false;
     look_who_plays();
     if (!steps_run())                   /* a network game goes on behind it */
         sound_hold(true);
@@ -276,7 +282,7 @@ static bool chosen_twice(int item)
     return false;
 }
 
-/* ---- the quick save ---- */
+/* ---- the save states ---- */
 
 static void show_card(Card card)
 {
@@ -284,12 +290,12 @@ static void show_card(Card card)
     menu.answer = ANSWER_YES;
 }
 
-static void make_quick_save(void) { show_card(quick_save_write() ? CARD_SAVED : CARD_NOT_SAVED); }
+static void make_quick_save(void) { show_card(quick_save_make(menu.slot) ? CARD_SAVED : CARD_NOT_SAVED); }
 
-/* The game that is loaded goes on at once, in this very update. */
+/* The game that is loaded goes on at once, in this very update. What was played is kept, but at the title nothing is. */
 static PauseSays take_quick_save(void)
 {
-    if (!quick_save_load()) {
+    if (!quick_save_load(menu.slot, !menu.on_title)) {
         show_card(CARD_NOT_LOADED);
         return PAUSE_GAME_HELD;
     }
@@ -304,7 +310,7 @@ static PauseSays answer_card(CardAnswer answer)
     menu.card = CARD_NONE;
     if (answer == ANSWER_YES && card == CARD_SAVE_OVER)
         make_quick_save();
-    if (answer == ANSWER_YES && card == CARD_LOAD)
+    if (answer == ANSWER_YES && (card == CARD_LOAD || card == CARD_LOAD_AT_TITLE))
         return take_quick_save();
     return PAUSE_GAME_HELD;
 }
@@ -326,6 +332,92 @@ static PauseSays go_about_card(const Presses *now)
     if (now->direction == BUTTON_LEFT || now->direction == BUTTON_RIGHT)
         menu.answer = menu.answer == ANSWER_YES ? ANSWER_NO : ANSWER_YES;
     return now->choose ? answer_card(menu.answer) : PAUSE_GAME_HELD;
+}
+
+static void open_slots(bool saves)
+{
+    menu.on_slots = true;
+    menu.saves = saves;
+    menu.slot = slots_begin(saves);
+}
+
+/* Over an older one only when that has been shown and asked about. */
+static void choose_slot(int item)
+{
+    menu.slot = item;
+    if (item == SLOTS_BACK)
+        menu.on_slots = false;
+    else if (!menu.saves && quick_save_can_load(item))
+        show_card(menu.on_title ? CARD_LOAD_AT_TITLE : CARD_LOAD);
+    else if (menu.saves && quick_save_kind(item) != SLOT_EMPTY)
+        show_card(CARD_SAVE_OVER);
+    else if (menu.saves)
+        make_quick_save();
+}
+
+static PauseSays go_about_slots(const Presses *now)
+{
+    if (now->click) {
+        int x, y, item;
+
+        place_on_screen(now->click_x, now->click_y, &x, &y);
+        item = slots_at(x, y, menu.saves);
+        if (item != NOTHING)
+            choose_slot(item);
+    } else if (now->escape || now->back || now->menu_by != NOTHING) {
+        menu.on_slots = false;
+    } else if (now->direction == BUTTON_UP || now->direction == BUTTON_DOWN) {
+        menu.slot = slots_beside(menu.slot, now->direction == BUTTON_DOWN ? 1 : -1, menu.saves);
+    } else if (now->choose) {
+        choose_slot(menu.slot);
+    }
+    return PAUSE_GAME_HELD;
+}
+
+/* ---- F5 and F6: saving and loading at once, while the game is played ---- */
+
+static enum AtOnce { DOES_NOTHING, SAVES, LOADS } at_once;
+static int waited;                      /* updates: the driver of the sound puts its state aside meanwhile, and the game stands still */
+
+static PauseSays go_on_at_once(bool on_title)
+{
+    enum { WAITS_MOST = 30 };
+
+    if (!sound_state_ready() && waited < WAITS_MOST) {
+        waited++;
+        return PAUSE_GAME_HELD;
+    }
+    if (at_once == SAVES)
+        notice_say(quick_save_make(SLOT_QUICK) ? SAYS("SAVED", "セーブしました", "Sauvé", "Gespeichert")
+                                               : SAYS("NOT SAVED", "セーブできませんでした", "Non sauvé", "Nicht gespeichert"));
+    else
+        notice_say(quick_save_load(SLOT_QUICK, !on_title) ? SAYS("LOADED", "ロードしました", "Chargé", "Geladen")
+                                                          : SAYS("NOT LOADED", "ロードできませんでした", "Non chargé", "Nicht geladen"));
+    at_once = DOES_NOTHING;
+    sound_hold(false);
+    return PAUSE_GAME_RUNS;
+}
+
+/* Not in a network game, which cannot stand still for it. */
+static bool begins_at_once(bool on_title)
+{
+    if (steps_run() || session_is_guest())
+        return false;
+    if (controls_save_pressed() && !on_title) {
+        at_once = SAVES;
+    } else if (controls_load_pressed()) {
+        if (!quick_save_can_load(SLOT_QUICK)) {
+            notice_say(quick_save_kind(SLOT_QUICK) == SLOT_EMPTY ? SAYS("NOTHING SAVED", "なにもありません", "Rien de sauvé", "Nichts gespeichert")
+                                                                 : SAYS("OLDER VERSION", "ふるいバージョンです", "Autre version", "Andere Version"));
+            return false;
+        }
+        at_once = LOADS;
+    }
+    if (at_once == DOES_NOTHING)
+        return false;
+    waited = 0;
+    sound_hold(true);
+    return true;
 }
 
 /* ---- the games that can be joined ---- */
@@ -442,13 +534,10 @@ static PauseSays choose(int item)
         shut_menu();
         return PAUSE_GAME_RUNS;
     case ITEM_QUICK_SAVE:
-        if (quick_save_there() == QUICK_SAVE_NONE)
-            make_quick_save();
-        else
-            show_card(CARD_SAVE_OVER);
+        open_slots(true);
         break;
     case ITEM_QUICK_LOAD:
-        show_card(quick_save_there() == QUICK_SAVE_GOOD ? CARD_LOAD : CARD_FOREIGN);
+        open_slots(false);
         break;
     case ITEM_DEFAULTS:
         bindings_set_defaults(menu.player);
@@ -551,6 +640,8 @@ static PauseSays go_about(const nshvc_input *in, const Presses *now)
         return go_about_games(now);
     if (menu.on_comfort)
         return go_about_comfort(now);
+    if (menu.on_slots)
+        return go_about_slots(now);
     if (now->click) {
         int item = item_clicked(now);
 
@@ -597,6 +688,10 @@ PauseSays pause_update(const nshvc_input *in, bool on_title, bool on_map)
         pause_open_games();             /* the host has left his game, for a while at least */
     if (menu.open)
         return go_about(in, &now);
+    if (at_once != DOES_NOTHING)
+        return go_on_at_once(on_title);
+    if (begins_at_once(on_title))
+        return PAUSE_GAME_HELD;
     if (now.escape || (in->returned && !on_title)) {
         open_menu(0, on_title);
     } else if (now.menu_by != NOTHING) {
@@ -655,6 +750,8 @@ typedef struct MenuLook {
     GamesLook games;
     bool on_comfort;
     ComfortLook comfort;
+    bool on_slots;
+    SlotsLook slots;
 } MenuLook;
 
 static void look_at_panel(PanelLook *look)
@@ -692,19 +789,24 @@ static void look_now(MenuLook *look)
     look->on_comfort = menu.on_comfort;
     if (menu.on_comfort)
         comfort_look(&look->comfort, menu.comfort);
-    look->game_there = quick_save_there() != QUICK_SAVE_NONE;
+    look->on_slots = menu.on_slots;
+    if (menu.on_slots)
+        slots_look(&look->slots, menu.saves, menu.slot);
+    look->game_there = menu.on_slots && menu.slot != SLOTS_BACK && quick_save_kind(menu.slot) != SLOT_EMPTY;
     if (look->game_there)
-        memcpy(&look->game, quick_save_shown(), sizeof look->game);
+        memcpy(&look->game, quick_save_shown(menu.slot), sizeof look->game);
 }
 
 static void draw_look(Canvas *c, const MenuLook *look)
 {
     if (look->card != CARD_NONE)
-        card_draw(c, look->card, look->answer, look->game_there && look->card != CARD_NO_NETWORK ? &look->game : NULL);
+        card_draw(c, look->card, look->answer, look->game_there ? &look->game : NULL);
     else if (look->on_games)
         games_draw(c, &look->games);
     else if (look->on_comfort)
         comfort_draw(c, &look->comfort);
+    else if (look->on_slots)
+        slots_draw(c, &look->slots);
     else
         panel_draw(c, &look->panel);
 }

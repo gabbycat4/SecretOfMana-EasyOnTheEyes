@@ -31,6 +31,7 @@ typedef struct Bindings {
 } Bindings;
 const Bindings *bindings_now(void);
 bool bindings_take(const Bindings *b);
+void bindings_free_trigger(Bindings *b);        /* Start was on the right trigger at first: from there to where it is now, if nothing else is */
 
 /* As the player sees them, in capitals: the key's name, or what that player's controller calls the button; without a
    controller what an Xbox controller calls it. */

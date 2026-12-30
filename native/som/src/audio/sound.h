@@ -48,8 +48,10 @@ bool sound_is_effect(u8 order);
 /* For the quick save, while everything is held: the sound as it stands, and going on from one that was saved, once the hold ends. When a song
    was only about to begin, there is no such state, and with NULL the song the game counts as playing begins anew. */
 size_t sound_state_size(void);
+bool sound_state_ready(void);                   /* the driver has put its state aside: some moments after the hold began */
 bool sound_state_save(void *to);                /* false: there is none */
 bool sound_state_good(void *state);             /* makes a saved one ready for sound_go_on_from(); false: it cannot be one */
 void sound_go_on_from(const void *state);
+void sound_begin_anew(void);                    /* likewise, but nothing goes on, and no song counts as playing */
 
 #endif

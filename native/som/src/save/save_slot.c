@@ -527,3 +527,27 @@ SavedGame save_shown_now(void)
     }
     return now;
 }
+
+/* The game itself saves only where nobody is down, and takes a hero for one of the party when his state is 1. */
+void save_slot_write_anywhere(u8 *copy)
+{
+    Actor before[HEROES];
+
+    memcpy(before, g.actors, sizeof before);
+    for (int hero = 0; hero < HEROES; hero++) {
+        Actor *a = &g.actors[hero];
+
+        if (a->state == 0)
+            continue;
+        a->state = 1;
+        a->effect_done = 0;
+        if (a->hit_points == 0)
+            a->hit_points = 1;
+        a->condition = a->condition_before = a->condition_in_force = 0;
+        a->damage = a->healing = 0;
+        a->magic_loss = a->magic_gain = 0;
+        memset(a->ailment_timers, 0, sizeof a->ailment_timers);
+    }
+    save_slot_write(copy);
+    memcpy(g.actors, before, sizeof before);
+}

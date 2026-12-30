@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "engine/map_run.h"
+#include "engine/map_screen.h"
 #include "engine/players.h"
 #include "engine/vertical_blank.h"
 #include "engine/views.h"
@@ -140,6 +141,27 @@ void game_to_title(void)
     while (EffectBlankTaken())
         EffectBlankGive();
     BootTitleFirst();
+}
+
+WayIn game_way_in(void)
+{
+    enum { OPENING_DOOR = 0 };
+    WayIn way = { g.door_number, g.map_number, (u8)g.map_next_x, (u8)g.map_next_y, g.arrive_facing, 0 };
+
+    way.there = running == MapRun && !leaving && g.leave_state == 0 && g.event_state == EVENT_NONE && !g.boss_in_play && !g.fight_over
+        && g.map_screen_mode != TURNING_GROUND && g.door_number != OPENING_DOOR;
+    return way;
+}
+
+void game_begin_at(const u8 *copy, WayIn way)
+{
+    stands = leaving = false;
+    frames_held = 0;
+    while (EffectBlankTaken())
+        EffectBlankGive();
+    TextInit();
+    RingStartGame();
+    StartFromCopy(copy, way);
 }
 
 static bool on_title(void) { return running == NULL || running == TitleProgramIntro || running == MenuTitleChoice; }

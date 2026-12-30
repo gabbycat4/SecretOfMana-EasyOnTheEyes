@@ -288,7 +288,8 @@ static void put_text(Canvas *c, const char *s, int column, int y, int right, Ink
     enum { ABOVE = 2, GREY = 0 * 3 + 2 };           /* of data.menu_colors */
     const u32 colours[] = {
         [INK_WHITE] = canvas_colour(0x7FFF), [INK_GREY] = canvas_colour(data.menu_colors[GREY]),
-        [INK_YELLOW] = canvas_colour(0x039F), [INK_BLUE] = canvas_colour(0x7ECC)
+        [INK_YELLOW] = canvas_colour(0x039F), [INK_BLUE] = canvas_colour(0x7ECC),
+        [INK_GREEN] = canvas_colour(0x33EC), [INK_DIM] = canvas_colour(0x4210)
     };
     u16 rows[LETTER_DOWN];
 

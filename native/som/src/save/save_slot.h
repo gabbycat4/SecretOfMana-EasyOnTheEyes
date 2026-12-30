@@ -17,6 +17,7 @@ enum { SLOT_USED = PLUS_SUM + 2 };      /* the bytes of a slot that are written 
 enum { SAVED_MARK_FIRST = 0xC5, SAVED_MARK_LAST = 0x3A };
 
 void save_slot_write(u8 *copy);                         /* from g; not the marks, the sum and the two numbers */
+void save_slot_write_anywhere(u8 *copy);                /* the same in the middle of the game: heroes who are down or bewitched stand again */
 void save_slot_load(const u8 *copy);                    /* into g */
 void save_slot_look(const u8 *copy, SavedGame *shown);  /* what the lists show */
 const u8 *save_slot_armour(const u8 *copy, int hero);

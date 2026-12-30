@@ -279,7 +279,7 @@ void side_quick_save(const char *name)
     void *file = malloc(QUICK_FILE_MOST);
     int bytes;
 
-    if (!quick_save_write()) { fprintf(stderr, "port: the quick save was not written\n"); exit(2); }
+    if (!quick_save_make(SLOT_QUICK)) { fprintf(stderr, "port: the quick save was not written\n"); exit(2); }
     bytes = nshvc_save_read("quick.sav", file, QUICK_FILE_MOST);
     snprintf(path, sizeof path, "%s/%s.quick", getenv("CHECK_OUT"), name);
     if (bytes <= 0 || !(f = fopen(path, "wb")))
@@ -291,7 +291,7 @@ void side_quick_save(const char *name)
 
 void side_quick_load(void)
 {
-    if (!quick_save_load()) { fprintf(stderr, "port: the quick save was not loaded\n"); exit(2); }
+    if (!quick_save_load(SLOT_QUICK, false)) { fprintf(stderr, "port: the quick save was not loaded\n"); exit(2); }
 }
 
 void side_language(int which) { language_want((Language)which); }
@@ -482,5 +482,7 @@ int controls_controller(int player) { (void)player; return -1; }
 u16 controls_on_controller(int player) { (void)player; return 0; }
 u16 controls_pressed_on_controller(int player) { (void)player; return 0; }
 bool controls_last_by_keyboard(void) { return true; }
+bool controls_save_pressed(void) { return false; }
+bool controls_load_pressed(void) { return false; }
 void controls_let_go_first(void) {}
 void controls_start_while_held(int player) { (void)player; }

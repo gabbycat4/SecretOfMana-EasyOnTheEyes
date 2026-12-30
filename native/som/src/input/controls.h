@@ -17,6 +17,10 @@ bool controls_direction_returns(int player);         /* a direction held all alo
 bool controls_connected(int player);
 bool controls_can_be_set(int player);               /* he has buttons or keys to see and change; on a phone or tablet: a controller */
 
+/* Pressed in this update: F5 or the left trigger, F6 or the right one, of the first player. Whoever binds one of them has it for that alone. */
+bool controls_save_pressed(void);
+bool controls_load_pressed(void);
+
 /* ---- for the pause menu (pause/pause.c), which sees the devices themselves ---- */
 int controls_controller(int player);                /* which of the engine's controllers he has; -1: none */
 u16 controls_on_controller(int player);             /* its buttons held, NSHVC_CTL_ bits, the left stick as the directions among them */

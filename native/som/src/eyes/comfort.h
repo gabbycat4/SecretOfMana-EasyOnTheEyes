@@ -15,7 +15,7 @@ enum { SLANTS_EVEN, SLANTS_ORIGINAL };                  /* slantwise as fast as 
 enum { FLASHES_CALM, FLASHES_ORIGINAL };                /* the ground white in every other step, and a beaten boss's burst (eyes/calm.h) */
 enum { SHAKING_GENTLE, SHAKING_OFF, SHAKING_ORIGINAL };  /* of the ground (eyes/sway.h) */
 enum { STEPS_SOFT, STEPS_ORIGINAL };                    /* a hero's head from pose to pose (eyes/even.h) */
-enum { SOFTENING_MEDIUM, SOFTENING_STRONG, SOFTENING_OFF, SOFTENING_LIGHT };    /* of a picture that stands (eyes/still.h) */
+enum { SOFTENING_OFF, SOFTENING_LIGHT, SOFTENING_MEDIUM, SOFTENING_STRONG };    /* of a picture that stands (eyes/still.h) */
 
 void comfort_open(void);                /* once, in init() */
 int comfort_of(Comfort row);

@@ -201,6 +201,45 @@ static void note_device(const nshvc_input *in, u16 on_controller_before)
         last_by_keyboard = false;
 }
 
+/* ---- to save and load at once ---- */
+
+typedef struct Shortcut {
+    u8 key;
+    u16 trigger;
+    bool ready;                 /* the trigger was let go */
+    bool pressed;
+} Shortcut;
+enum { KEY_F5 = 0x74, KEY_F6 = 0x75 };
+static KEEP_HERE Shortcut to_save = { .key = KEY_F5, .trigger = NSHVC_CTL_LT }, to_load = { .key = KEY_F6, .trigger = NSHVC_CTL_RT };
+
+/* A trigger counts from half way on, and again only when it was well back: a finger that rests half way does not press it over and over. */
+static void read_shortcut(const nshvc_input *in, Shortcut *s, float pulled)
+{
+    const float well_back = 0.25f, half_way = 0.5f;
+    bool key_is_free = true, trigger_is_free = true;
+
+    for (int i = 0; i < BUTTONS; i++) {
+        key_is_free &= binding_key(all_buttons[i]) != s->key;
+        trigger_is_free &= binding_on_controller(0, all_buttons[i]) != s->trigger;
+    }
+    s->pressed = (key_is_free && NSHVC_KEY_PRESSED(in, s->key)) || (trigger_is_free && s->ready && pulled >= half_way);
+    if (pulled < well_back)
+        s->ready = seats[0].controller >= 0;
+    else if (pulled >= half_way)
+        s->ready = false;
+}
+
+static void read_shortcuts(const nshvc_input *in)
+{
+    const int c = seats[0].controller;
+
+    read_shortcut(in, &to_save, c >= 0 ? in->controller[c].lt : 0);
+    read_shortcut(in, &to_load, c >= 0 ? in->controller[c].rt : 0);
+}
+
+bool controls_save_pressed(void) { return to_save.pressed; }
+bool controls_load_pressed(void) { return to_load.pressed; }
+
 void controls_read(const nshvc_input *in)
 {
     u16 on_controller_before = controls_on_controller(0);
@@ -226,6 +265,7 @@ void controls_read(const nshvc_input *in)
         returns[player] = (held[player] & (u16)~before & both_before) != 0;
     }
     note_device(in, on_controller_before);
+    read_shortcuts(in);
 }
 
 u16 controls_held(int player) { return held[player]; }

@@ -21,8 +21,10 @@ typedef struct Canvas {
 
 enum { WINDOW_CELL = 8 };                       /* the frame is so wide, on each side */
 
-/* The colours the menus of the game have for their letters; the blue one is ours, for the names of lists. */
-typedef enum Ink { INK_WHITE, INK_GREY, INK_YELLOW, INK_BLUE } Ink;
+/* The colours the menus of the game have for their letters; the blue one is ours, for the names of lists, and the green one, for a save
+   state that goes on from its very frame; dim is what cannot
+   be chosen. */
+typedef enum Ink { INK_WHITE, INK_GREY, INK_YELLOW, INK_BLUE, INK_GREEN, INK_DIM } Ink;
 
 void canvas_clear(Canvas *c);
 /* A window with its frame; its sides are whole cells, two rows at least. Lit: the frame has the colours of a menu's choice.

@@ -6,7 +6,7 @@
 #include "nshvc/nshvc.h"
 
 /* A file from before a row was there has 0 for it, which is what is usual. The version goes up when something else becomes usual. */
-enum { FILE_VERSION = 1, ROWS_MOST = 32 };
+enum { MEDIUM_WAS_USUAL = 1, FILE_VERSION = 2, ROWS_MOST = 32 };
 typedef struct SavedComfort { u32 version; u8 rows[ROWS_MOST]; } SavedComfort;
 _Static_assert((int)COMFORTS <= (int)ROWS_MOST, "each has its byte");
 
@@ -20,8 +20,16 @@ void comfort_open(void)
     SavedComfort file;
 
     memset(&file, 0, sizeof file);
-    if (nshvc_save_read(FILE_NAME, &file, sizeof file) != (int)sizeof file || file.version != FILE_VERSION)
+    if (nshvc_save_read(FILE_NAME, &file, sizeof file) != (int)sizeof file)
         return;
+    if (file.version == MEDIUM_WAS_USUAL) {     /* whoever had chosen strong or light keeps it; the others have what is usual now */
+        enum { OLD_STRONG = 1, OLD_LIGHT = 3 };
+        const u8 old = file.rows[COMFORT_SOFTENING];
+
+        file.rows[COMFORT_SOFTENING] = old == OLD_STRONG ? SOFTENING_STRONG : old == OLD_LIGHT ? SOFTENING_LIGHT : SOFTENING_OFF;
+    } else if (file.version != FILE_VERSION) {
+        return;
+    }
     for (int row = 0; row < COMFORTS; row++)
         chosen.rows[row] = file.rows[row] < choices[row] ? file.rows[row] : 0;
 }

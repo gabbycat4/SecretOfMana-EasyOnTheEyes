@@ -33,6 +33,10 @@ void game_go_on(void);                  /* it is taken out of the network game: 
 
 void game_begin(void);                  /* once, with the first update */
 void game_to_title(void);               /* wherever the running part is: nothing it left half done may reach into the title */
+/* Where another build begins a game that was held in the middle: the door the party came in by, or the field it landed on. */
+typedef struct WayIn { u16 door, map; u8 x, y, facing, there; } WayIn;
+WayIn game_way_in(void);                /* .there is 0 when the party does not stand free on a map: in an event, a flight, a boss's fight */
+void game_begin_at(const u8 *copy, WayIn way);  /* a game of that form (save/save_slot.h), wherever the running part is, as from the title */
 void game_follow_language(void);        /* at the title and the choice of a game, which begin again in the language that is wanted */
 bool game_is_played(void);              /* a map, a flight: neither the title nor the choice of a saved game */
 bool game_is_on_map(void);
