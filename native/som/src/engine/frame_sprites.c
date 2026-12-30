@@ -1,6 +1,7 @@
 /* The sprites of a frame: beginning them and hiding what is left over. */
 #include "engine/frame_sprites.h"
 
+#include "eyes/even.h"
 #include "sprite/effect_wanderers.h"
 #include "system/state.h"
 
@@ -50,6 +51,22 @@ void SpriteHideLeftOver(void)
     g.sprites_before = g.sprite_next;
 }
 
+/* What the sprites are that were shown last. */
+static KEEP struct { u8 figure; bool apart, large; } marks_before[SPRITES];
+
+/* A frame that has begun waits, and the sprites of the one before are still shown. Easy on the Eyes: so they are still the same people's, and the faces
+   of the status line still stand on the screen; else those went with the map. */
+void SpriteMarksBack(void)
+{
+    if (!even_poses())
+        return;
+    for (int i = 0; i < SPRITES; i++) {
+        g.sprites[i].figure = marks_before[i].figure;
+        g.sprites[i].apart = marks_before[i].apart;
+        g.sprites[i].large = marks_before[i].large;
+    }
+}
+
 /*
  * @routine C0:BCCC SpriteBeginFrame
  * WHAT IT DOES: Begins the sprites of a new frame.
@@ -64,6 +81,9 @@ void SpriteBeginFrame(void)
     for (int i = 0; i < SPRITES; i++) {
         if (view.x == 0)
             g.sprites[i].x = (u8)g.sprites[i].x;
+        marks_before[i].figure = g.sprites[i].figure;
+        marks_before[i].apart = g.sprites[i].apart;
+        marks_before[i].large = g.sprites[i].large;
         g.sprites[i].large = false;
         g.sprites[i].apart = false;
         g.sprites[i].figure = 0;

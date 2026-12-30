@@ -13,4 +13,7 @@ Progress MenuOpenRingOverMap(Actor *asker, Actor *owner);
    DONE at once unless g.door_number is that scene's. */
 Progress MapScrollAtOpening(void);
 
+/* The map has been pushed up or down for the ring in this step or the last. To be asked once in each (eyes/even.c). */
+bool MapPushedForRing(void);
+
 #endif

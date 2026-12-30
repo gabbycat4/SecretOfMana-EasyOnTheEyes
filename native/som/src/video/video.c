@@ -859,6 +859,11 @@ static GlideWay figure_even(int figure, GlideWay ground)
     const int number = figure - 1, part = number % FIGURE_PARTS;
     GlideWay own = { 0, 0 };
 
+    if (figure >= FIGURES_RING) {       /* it stands over somebody, but where he will be when there is room for it */
+        const GlideWay room = even_room();
+
+        return (GlideWay){ room.x - ground.x, room.y - ground.y };
+    }
     if (figure >= FIGURES_WANDERING)
         return own;
     if (figure != 0)

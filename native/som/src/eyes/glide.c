@@ -6,7 +6,7 @@
 
 #include "nshvc/nshvc.h"
 
-enum { JUMP_DOTS = 16, KEPT = 3 };
+enum { JUMP_DOTS = 16, RING_JUMP_DOTS = 40, KEPT = 3 };         /* the ring's things come flying in */
 
 static GlideStep steps[KEPT];           /* the newest is steps[newest], the one before it follows, and so round */
 static int newest, known;
@@ -41,7 +41,8 @@ static s32 round_way(s32 way, s32 all)
     return way >= all / 2 ? way - all : way;
 }
 
-static bool is_jump(GlideWay way) { return abs(way.x) > JUMP_DOTS * GLIDE_PARTS || abs(way.y) > JUMP_DOTS * GLIDE_PARTS; }
+static bool is_further(GlideWay way, int dots) { return abs(way.x) > dots * GLIDE_PARTS || abs(way.y) > dots * GLIDE_PARTS; }
+static bool is_jump(GlideWay way) { return is_further(way, JUMP_DOTS); }
 
 static bool of_one_place(const GlideStep *one, const GlideStep *other)
 {
@@ -138,7 +139,7 @@ GlideWay glide_figure(int figure)
     if (figure != 0 && last->there[figure] && before->there[figure]) {
         const GlideWay own = { before->figure[figure].x - last->figure[figure].x, before->figure[figure].y - last->figure[figure].y };
 
-        if (!is_jump((GlideWay){ own.x - way.x, own.y - way.y }))
+        if (!is_further((GlideWay){ own.x - way.x, own.y - way.y }, figure >= FIGURES_RING ? RING_JUMP_DOTS : JUMP_DOTS))
             way = own;
     }
     return (GlideWay){ even.x + part_of(way.x), even.y + part_of(way.y) };

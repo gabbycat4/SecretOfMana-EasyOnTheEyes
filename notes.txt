@@ -190,3 +190,22 @@ STEP 2e, SOFT STEPS: Dec 30, put in, not yet built or seen on the real PC
     SOM_GLIDE=0: 407 of 407 pictures as the author's, in fights 501 of 501 as before. --ahead-check: nothing. Page looked at. Real build: links.
   STILL SO: the sword itself is at another angle in each pose, and there are only so many drawings (4 to 6 a way). That needs new drawings or a slower walk of the legs; ask her first.
     Townspeople and enemies are as before; they could have the same.
+
+STEP 2e ON THE REAL PC: DONE Dec 30. She says: it's awesome.
+  TO CONSIDER, her wish that it is noted: THE SWORD still points another way in each pose of the walk (there are no drawings between). She thinks it is fine as it is. If it ever
+    bothers her: let the poses change more slowly (they last 5 steps; 6 or 7), or draw poses between. Not before she asks.
+
+STEP 2d, FIRST PART, THE RING MENU: Dec 30, put in, not yet built or seen on the real PC
+  She says: the camera is very jumpy there. (Her video "ring menu" was not in the folder yet; this comes from the code and from measuring.)
+  WHY: when the leader stands high in the picture the game pushes the map down by up to 28 dots to make room for the ring, in TWO steps (14 and the rest), and back again after it.
+  NOW (even.c, step_room): it is shown sliding there, weighted middle of the last 27 steps, a bit under half a second, everybody on it. The ring comes flying to where it will be, and
+    is there when the ring arrives. The game itself pushes as before. With the camera on Instant it is as in the original.
+  THE RING (ring_wait.c, glide.h FIGURES_RING): its things went by whole steps, 60 times a second; now they glide like all else.
+  MENDED ON THE WAY, only where our picture is on (not with SOM_GLIDE=0, not in a network game):
+    - in the first three steps nobody knew whose sprite was whose (SpriteMarksBack, frame_sprites.c). The faces in the status line would have hopped with the map.
+    - people who are no heroes were in wrong, light blue colours for one step when the ring opens and when it closes, a flicker that is in the original too (menu_call.c).
+  TESTED (four pictures a step): biggest move of the ground from one picture to the next, opening and closing: 14 dots a step before; now 0.42 dot a picture. 16 places, run ahead on,
+    opened while running and after: not one jolt but on coming through a door. 2,681 moves of things on the ring, none uneven. Nobody slides on the ground.
+    SOM_GLIDE=0: 407 of 407, and with rings 485 of 485 pictures as the author's. --ahead-check: nothing. Real build: links.
+  STILL SO: the picture gets dark at once when the ring opens, and bright at once behind it. Not a flash, but it could be eased. Ask her.
+    The rings of shops and of the smith glide too, but were not tried.

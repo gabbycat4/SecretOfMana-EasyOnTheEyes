@@ -11,6 +11,7 @@
 #include "engine/map_view.h"
 #include "engine/object_draw.h"
 #include "engine/objects.h"
+#include "engine/ring_scroll.h"
 #include "eyes/comfort.h"
 #include "eyes/sway.h"
 #include "system/state.h"
@@ -228,7 +229,7 @@ static int frames_of_other(const Actor *a, int now)
 
 /* ---- the camera ---- */
 
-enum { MOST_ACROSS = 40, MOST_DOWN = 32, ROOM_KEPT = 8, REACH_OF_STAIRS = 8 };
+enum { MOST_ACROSS = 40, MOST_DOWN = 32, MOST_WITH_ROOM = 40, ROOM_KEPT = 8, REACH_OF_STAIRS = 8 };
 
 /* The turn that is taken twice; 0: the camera is the game's. */
 static int camera_turn(void)
@@ -250,7 +251,8 @@ static int most_across(void) { return less(MOST_ACROSS, MapViewSpare() * FIELD_D
 
 static bool can_be_eased(void) { return glide_wanted() && !game_in_net() && picture.wide[FIRST_LAYER].on; }
 int even_reach_across(void) { return can_be_eased() ? MOST_ACROSS : REACH_OF_STAIRS; }
-int even_reach_down(void) { return can_be_eased() ? MOST_DOWN : REACH_OF_STAIRS; }
+static int most_down(void) { return less(MOST_WITH_ROOM, MapViewSpare() * FIELD_DOTS - ROOM_KEPT); }
+int even_reach_down(void) { return can_be_eased() ? most_down() : REACH_OF_STAIRS; }
 
 /* Nearly the way itself while it is short, and never as much as `most`. */
 static s32 held_in(s32 way, int most)
@@ -318,17 +320,56 @@ static s32 drifted(const LayerMotion *motion)
     return motion->backwards ? -motion->part : motion->part;
 }
 
-static void step_layer(int number, int frames)
+/* Where a layer stands in the game, and after how much it comes round. */
+static void find_layer_place(int number, GlideWay *at, GlideWay *round)
 {
     const MapLayer layer = MapLayerOf(number);
-    const bool wide = picture.wide[number].on;
-    GlideWay at = { *layer.shown_x * GLIDE_PARTS, *layer.shown_y * GLIDE_PARTS };
-    GlideWay round = { 512 * GLIDE_PARTS, 512 * GLIDE_PARTS };
 
-    if (wide) {
-        at = (GlideWay){ picture.stands[number].x * GLIDE_PARTS, picture.stands[number].y * GLIDE_PARTS };
-        round = (GlideWay){ picture.stands[number].round_x * GLIDE_PARTS, picture.stands[number].round_y * GLIDE_PARTS };
+    *at = (GlideWay){ *layer.shown_x * GLIDE_PARTS, *layer.shown_y * GLIDE_PARTS };
+    *round = (GlideWay){ 512 * GLIDE_PARTS, 512 * GLIDE_PARTS };
+    if (picture.wide[number].on) {
+        *at = (GlideWay){ picture.stands[number].x * GLIDE_PARTS, picture.stands[number].y * GLIDE_PARTS };
+        *round = (GlideWay){ picture.stands[number].round_x * GLIDE_PARTS, picture.stands[number].round_y * GLIDE_PARTS };
     }
+}
+
+/* ---- room for the ring menu ---- */
+
+enum { ROOM_TURN = 14, ROOM_KEPT_STEPS = 2 * ROOM_TURN - 1 };
+static KEEP struct Room {
+    bool known;
+    s32 before;                         /* where the layer stood a step ago */
+    s32 pushed[ROOM_KEPT_STEPS];        /* how far it has been pushed down the map in all, in the last steps, the newest first */
+    s32 aside;
+} rooms[LAYERS];
+
+static void step_room(int number, bool pushed)
+{
+    struct Room *r = &rooms[number];
+    GlideWay at, round;
+    s32 sum = 0;
+
+    find_layer_place(number, &at, &round);
+    for (int i = ROOM_KEPT_STEPS - 1; i > 0; i--)
+        r->pushed[i] = r->pushed[i - 1];
+    if (pushed && r->known)
+        r->pushed[0] += short_way(at.y - r->before, round.y);
+    r->before = at.y;
+    r->known = true;
+    for (int i = 1; i < ROOM_KEPT_STEPS; i++)
+        sum += (r->pushed[i] - r->pushed[0]) * (i < ROOM_TURN ? i + 1 : ROOM_KEPT_STEPS - i);
+    r->aside = camera_turn() != 0 ? sum / (ROOM_TURN * ROOM_TURN) : 0;
+}
+
+GlideWay even_room(void) { return (GlideWay){ 0, rooms[MapRoomsHome()].aside }; }
+
+/* ---- the layers' own ways ---- */
+
+static void step_layer(int number, int frames)
+{
+    GlideWay at, round;
+
+    find_layer_place(number, &at, &round);
     if (!goes_with_home(number)) {
         const LayerMotion *across = &g.layer_motion[number][ACROSS], *down = &g.layer_motion[number][DOWN];
         const GlideWay part = { drifted(across), drifted(down) };
@@ -609,6 +650,7 @@ GlideHead even_head(int hero) { return strides[hero].now; }
 
 static void forget(void)
 {
+    memset(rooms, 0, sizeof rooms);
     memset(strides, 0, sizeof strides);
     memset(shown, 0, sizeof shown);
     memset(&as_layer, 0, sizeof as_layer);
@@ -632,6 +674,8 @@ void even_step(void)
         forget();
         return;
     }
+    for (int i = 0, pushed = MapPushedForRing(); i < LAYERS; i++)
+        step_room(i, pushed != 0);
     if (!MapFrameIsOver())
         return;
     for (int i = 0; i < ACTORS; i++) {
@@ -688,7 +732,14 @@ GlideWay even_part(int number, int part)
 
     return (GlideWay){ his.x + own.x, his.y + own.y };
 }
-GlideWay even_layer(int layer) { return layers[layer].aside; }
+GlideWay even_layer(int layer)
+{
+    const s32 room = rooms[picture.second_alone ? FIRST_LAYER : layer].aside;
+
+    if (room == 0)
+        return layers[layer].aside;
+    return (GlideWay){ layers[layer].aside.x, no_more_than(layers[layer].aside.y + room, most_down()) };
+}
 
 bool even_poses(void) { return glide_wanted() && !game_in_net(); }
 

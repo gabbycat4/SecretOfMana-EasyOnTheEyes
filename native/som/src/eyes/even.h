@@ -19,6 +19,9 @@
  * cast, and a number over a head, go a whole number of dots in each step, now one more and now one less: they are shown at the weighted middle of their
  * last places. Whoever is struck trembles, a dot in every other step: he sways softly instead, as the ground does (eyes/sway.h).
  *
+ * THE RING MENU. For it the game pushes the map up to 28 dots down in two steps, and back again behind it. It is shown going there in half a second, with
+ * everybody on it, while the ring comes in to where it will be.
+ *
  * The places are kept with the game's state, so that a step run ahead (system/kept.h) leaves nothing behind; but the game itself never asks for
  * them: walls, talk and blows go by its own places. In a network game nothing is evened.
  */
@@ -63,5 +66,6 @@ GlideHead even_head(int hero);
 GlideWay even_actor(int number);
 GlideWay even_part(int number, int part);       /* the same of what is his: FIGURE_ (eyes/glide.h) */
 GlideWay even_layer(int layer);
+GlideWay even_room(void);               /* so much of the ground's is the way to where the ring menu has moved it */
 
 #endif

@@ -9,4 +9,6 @@ void SpriteBeginFrame(void);
    menu's or a light's, stays. */
 void SpriteHideLeftOver(void);
 
+void SpriteMarksBack(void);             /* behind SpriteBeginFrame, when the frame waits before it draws */
+
 #endif

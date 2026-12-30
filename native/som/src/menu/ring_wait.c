@@ -3,11 +3,27 @@
 
 #include "engine/pads.h"
 #include "engine/party_icons.h"
+#include "eyes/glide.h"
 #include "input/controls.h"
+#include "menu/ring_look.h"
 #include "menu/ring_menu.h"
 #include "menu/ring_open.h"
 #include "menu/ring_touch.h"
 #include "plus/plus.h"
+
+/* Each thing on the ring goes over the picture on its own way (eyes/glide.h). */
+Progress RingWait(void)
+{
+    for (int i = RING_MARK_SPRITES; i < RING_SPRITES_END; i++) {
+        Sprite *s = &g.sprites[i];
+
+        s->figure = (u8)(FIGURES_RING + i - RING_MARK_SPRITES);
+        s->stands_x = s->x;
+        s->stands_y = s->y;
+    }
+    g.blank_wanted |= WANT_SPRITES;
+    return WAITING;
+}
 
 /*
  * @routine C0:68EA RingMakeAndSettle

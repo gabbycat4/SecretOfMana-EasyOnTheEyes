@@ -11,6 +11,16 @@
 /* Dots the map stands lower while the ring is open. */
 static KEEP u8 dots_down;
 
+static KEEP u8 pushed;                  /* for so many steps more it counts as pushed */
+
+bool MapPushedForRing(void)
+{
+    if (pushed == 0)
+        return false;
+    pushed--;
+    return true;
+}
+
 /* The frame is ready to be shown. */
 static Progress show_frame(void)
 {
@@ -64,6 +74,9 @@ static Progress scroll_for_ring(bool back)
     static KEEP Step step;
     int way = back ? 1 : -1;
 
+    if (step_at(&step) != OVER && dots_down != 0)
+        pushed = 2;
+
     switch (step_at(&step)) {
     case BEGIN:
         if (dots_down == 0)
@@ -84,6 +97,7 @@ static Progress scroll_for_ring(bool back)
         return step_end(&step);
     }
     SpriteBeginFrame();
+    SpriteMarksBack();
     return show_frame();
 }
 
@@ -109,6 +123,7 @@ Progress MenuOpenRingOverMap(Actor *asker, Actor *owner)
         for_whom = asker;
         whose = owner;
         g.led_hero = asker;
+        SpriteMarksBack();
         g.blank_wanted |= WANT_FRAME;
         step_to(&step, FRAME_ENDS);
         return WAITING;

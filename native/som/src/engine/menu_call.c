@@ -2,7 +2,42 @@
 #include "engine/menu_call.h"
 
 #include "engine/screen_colours.h"
+#include "eyes/even.h"
 #include "menu/ring_menu.h"
+
+enum { FIRST_OF_FIELD = 64, PALETTE = 0x0E00, PALETTE_4 = 0x0800 };
+
+static KEEP u16 looks[SPRITES];         /* of the field's sprites, before the menu's palettes */
+
+static void keep_looks(void)
+{
+    for (int i = FIRST_OF_FIELD; i < SPRITES; i++)
+        looks[i] = g.sprites[i].look;
+}
+
+/* A palette of the half that the menu uses becomes the first of the other. */
+static u16 menu_look(u16 look)
+{
+    const bool upper = (look & PALETTE) >= PALETTE_4;
+
+    if (upper == g.object_palettes_swapped)
+        return look;
+    return (u16)((look & ~PALETTE) | (upper ? 0 : PALETTE_4));
+}
+
+/* Only those that are still as the menu's palettes made them: a screen that came from the ring may have drawn others. */
+static void looks_back(void)
+{
+    for (int i = FIRST_OF_FIELD; i < SPRITES; i++)
+        if (g.sprites[i].look == menu_look(looks[i]))
+            g.sprites[i].look = looks[i];
+}
+
+static void change_palettes(void)
+{
+    for (int i = FIRST_OF_FIELD; i < SPRITES; i++)
+        g.sprites[i].look = menu_look(g.sprites[i].look);
+}
 
 /*
  * @routine C1:CB38 MenuOpenRing
@@ -22,7 +57,12 @@ Progress MenuOpenRing(Actor *opener, Actor *owner)
     case BEGIN:
         for_opener = opener;
         for_owner = owner;
-        ScreenKeepColours();
+        /* Easy on the Eyes: the sprites change their palettes together with the colours in them. In the original they do it a frame before, and get them
+           back a frame after: everybody but the heroes is in wrong colours for a moment, twice. */
+        if (even_poses())
+            ScreenSpriteColoursKeep();
+        else
+            ScreenKeepColours();
         g.blank_wanted = WANT_FRAME;
         step_to(&step, OPEN);
         return WAITING;
@@ -34,6 +74,10 @@ Progress MenuOpenRing(Actor *opener, Actor *owner)
         g.colour_shift.sprites_too = false;
         g.colour_shift.goes_back = false;
         g.colour_shift.takes_away = false;
+        if (even_poses()) {
+            keep_looks();
+            change_palettes();
+        }
         step_to(&step, RING);
         /* fall through */
     case RING:
@@ -48,6 +92,10 @@ Progress MenuOpenRing(Actor *opener, Actor *owner)
         ScreenSpriteColoursBack();
         MenuActionStart();
         g.blank_wanted = WANT_BLANK | WANT_COLOURS;
+        if (even_poses()) {
+            looks_back();
+            g.blank_wanted |= WANT_SPRITES;
+        }
         step_to(&step, LEAVE);
         return WAITING;
 
@@ -65,16 +113,6 @@ Progress MenuOpenRing(Actor *opener, Actor *owner)
  */
 void ScreenKeepColours(void)
 {
-    enum { FIRST = 64, PALETTE = 0x0E00, PALETTE_4 = 0x0800 };
-
     ScreenSpriteColoursKeep();
-    for (int i = FIRST; i < SPRITES; i++) {
-        Sprite *sprite = &g.sprites[i];
-        bool upper = (sprite->look & PALETTE) >= PALETTE_4;
-
-        if (g.object_palettes_swapped && !upper)
-            sprite->look = (sprite->look & ~PALETTE) | PALETTE_4;
-        else if (!g.object_palettes_swapped && upper)
-            sprite->look &= ~PALETTE;
-    }
+    change_palettes();
 }

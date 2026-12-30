@@ -13,11 +13,7 @@ void RingTakeEarlyPress(void);          /* before the buttons are looked at, wit
 
 /* How a routine of a ring menu waits for the next frame: the sprites of this one are to be shown. A WAITING that comes
    from a routine below is only handed up. */
-static inline Progress RingWait(void)
-{
-    g.blank_wanted |= WANT_SPRITES;
-    return WAITING;
-}
+Progress RingWait(void);
 
 /* Frame after frame, one at least, until the player holds none of `buttons`; with `moves` the ring goes on meanwhile. */
 Progress RingWaitButtonsUp(u16 buttons, bool moves);
