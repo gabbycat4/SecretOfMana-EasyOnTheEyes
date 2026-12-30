@@ -3,6 +3,7 @@
 
 #include "engine/map_far.h"
 #include "engine/map_parts.h"
+#include "engine/map_rooms.h"
 #include "video/video.h"
 
 enum { TILE = 32, HALF_TILE = 16, ROWS = 8 };           /* bytes of a tile of 16 colours; two of its four planes, which is a tile of 4 colours */
@@ -96,6 +97,7 @@ static void load_colours(int set)
         g.screen_palettes[FIGURES] = data.recharge_colours[0];
         g.screen_palettes[FIGURES + 1] = data.recharge_colours[1];
     }
+    MapRoomsTakeColours();
 }
 
 /*

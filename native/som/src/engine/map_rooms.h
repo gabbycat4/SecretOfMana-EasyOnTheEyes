@@ -13,6 +13,7 @@ typedef struct FieldSeen {
     bool is_covered;                    /* another room is there, which is not to be seen from this one */
 } FieldSeen;
 
+void MapRoomsTakeColours(void);         /* a map's palettes have just been loaded */
 void MapRoomsForget(void);              /* the map is another one */
 void MapRoomsLookAgain(void);           /* it is the same, but some of its fields have changed */
 void MapRoomsFind(void);                /* works all out, if that is still to be done */

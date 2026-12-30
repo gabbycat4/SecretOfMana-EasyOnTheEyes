@@ -1,0 +1,32 @@
+SECRET OF MANA, EASY ON THE EYES: notes
+=======================================
+The plan (rules, steps, reasons): ~/Projects/SecretOfmanarecompplan.txt      The commands: ~/Projects/SecretOfMana_work/STEPS.txt
+Based on jeff-strutb/secretofmana 3965cff (2.3) and the engine jeff-strutb/nativeshvc a5c4d56 (6.41.1).
+
+STEP 1, Dec 30 2026: built, played 5 minutes, pushed
+  .gitignore   saves, states, game.dat, AppImages, logs and dumps can not be committed by accident.
+  main.c       the save folder is ~/.local/share/secret-of-mana-eote. The download's game keeps its own.
+  Engine       our two clock commits (pace_log, pace_screen), branch easy-on-the-eyes-som.
+  She says: the sound was clean. In the inn and the item shop a black box stood over the shopkeepers (see below).
+  MEASURED (step1/pace1.txt, 289 s): 239.64 Hz, 98.87 % of 17,206 steps stayed 4 refreshes. Not yet the 99.9 % asked for. Why:
+    two bad stretches, at 53 to 59 s and 253 to 258 s, fit the two screenshots she took (200 s apart, as their names are). Without them 99.59 %.
+    most of the rest is about 28 short hitches. A map change takes 6 to 15 ms in one step (measured on the test machine), while the screen is black.
+      That fits them; it is not proven for each one, as the log does not know of doors.
+    our clock let go of the screen for a second a few times without need: see STEP 1b, the clock.
+
+STEP 1b, Dec 30: put in, not yet built or seen on the real PC
+  THE BLACK BOX OVER THE SHOPKEEPERS: a mistake in the author's wide view, in 2.3 and still in 2.4. Not made by us.
+    The wide view covers rooms that cannot be reached with the map's black. For that it asks whether a field of one colour is black, and looked in
+    g.map_colours. The game fills those only on maps with moving colours; on others there is nothing in them, or an older map's colours.
+    So the plain red wall behind the counter counted as black and was covered, and the shopkeeper with it.
+    Now engine/map_rooms.c keeps a copy of its own (MapRoomsTakeColours, called where the palettes are loaded, map_load_tiles.c).
+    TESTED: her two pictures made again, with her own save: box before, none now.
+      One door for each map, wide view, before and after: 311 of 396 maps (the other places stop the test tool). 277 the same bit for bit, 34 changed:
+      22 inns and shops, 12 dungeons and others (wrong dark patches). At the changed dots all 34 are nearer to the original's picture (the 4:3 view) than before.
+      --ahead-check: the same as before.
+    It changes the size of the quick save: quick saves of older builds cannot be loaded. Normal saves are fine.
+  THE CLOCK (engine, pace_screen.c): here every fourth picture is handed over about 1 ms late and the next as much too soon. The screen shows them evenly,
+    but our clock judged each picture alone. If the single times are too uneven it now also asks for four together.
+    TESTED with the times of her own log: the old one lets go at 190 and 204 s, the new one never after its first second. Made-up screens: 240, 120, 60 Hz held
+      with and without the wobble; 144, 165, 200, 250 Hz and many late pictures still refused. NOT TESTED: on a real screen.
+      The program for it: SecretOfMana_work/step1b/clock_test.c.

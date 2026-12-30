@@ -68,12 +68,21 @@ typedef struct TileLook {
     s16 edges[SIDES];                   /* the one colour along a side, 0 if one sees through; or MIXED */
 } TileLook;
 
+/* The map's palettes as they were loaded. g.map_colours has them only on a map with colours that move: on the others the last such map's are
+   there, or none, and a wall of one colour was then taken for the dark between the rooms. */
+static KEEP u16 colours[COUNT(g.screen_palettes)];
+
 enum { MIXED = -1, TILE_SIDE = 8, QUARTERS = 4 };
 enum { BEHIND = 0x100, LOOKS = 0x20000 };               /* in place of a tile of the second layer that the first hides */
 
 static KEEP TileLook tile_looks[LAYERS][MAP_TILES];
 
 /* ---- the tiles ---- */
+
+void MapRoomsTakeColours(void) { memcpy(colours, g.screen_palettes, sizeof colours); }
+
+/* Colour 0 is set later than the others, and by itself (map_screen.c). */
+static u16 colour_of(int number) { return number == 0 ? g.map_colours[0] : colours[number]; }
 
 /* Gives the dots of a field's picture as numbers of colours, 0 where one sees through; false for tiles that move. */
 static bool read_dots(const TilePicture *shown, u8 dots[FIELD_DOTS][FIELD_DOTS])
@@ -692,7 +701,7 @@ static bool one_colour(int column, int row, u16 *colour)
         if (edge_at(column, row, (Side)side) != edge)
             return false;
     }
-    *colour = g.map_colours[edge & NUMBER ? edge & NUMBER : edge >> SECOND_SHIFT];
+    *colour = colour_of(edge & NUMBER ? edge & NUMBER : edge >> SECOND_SHIFT);
     return true;
 }
 
@@ -1090,7 +1099,7 @@ static void find_sides(int look, int layers, KindSides *sides)
             int first = dots[FIRST_LAYER][y][x], second = dots[SECOND_LAYER][y][x];
             bool second_shown = second != 0 && (first == 0 || (words[SECOND_LAYER][quarter] & ~words[FIRST_LAYER][quarter] & IN_FRONT));
 
-            sides->dots[side][i] = g.map_colours[second_shown ? second : first];
+            sides->dots[side][i] = colour_of(second_shown ? second : first);
         }
     }
 }
