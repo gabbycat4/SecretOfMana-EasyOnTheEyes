@@ -21,6 +21,8 @@ static const char *name_of(int row)
     switch (row) {
     case COMFORT_CAMERA:
         return SAYS("CAMERA", "カメラ", "Caméra", "Kamera");
+    case COMFORT_SLANTS:
+        return SAYS("DIAGONALS", "ななめ", "Diagonales", "Diagonalen");
     default:
         return "";
     }
@@ -32,6 +34,8 @@ static const char *choice_of(int row, int now)
     case COMFORT_CAMERA:
         return now == CAMERA_GENTLE ? SAYS("GENTLE", "やさしい", "Douce", "Sanft")
              : now == CAMERA_SOFT ? SAYS("SOFT", "とてもやさしい", "Très douce", "Sehr sanft") : SAYS("INSTANT", "すぐ", "Directe", "Sofort");
+    case COMFORT_SLANTS:
+        return now == SLANTS_EVEN ? SAYS("EVEN", "おなじはやさ", "Égales", "Gleichmäßig") : SAYS("ORIGINAL", "オリジナル", "Original", "Original");
     default:
         return "";
     }
@@ -43,6 +47,9 @@ static const char *hint_of(int row, int line)
     case COMFORT_CAMERA:
         return line == 0 ? SAYS("HOW THE PICTURE SETS OUT AND STOPS.", "がめんのうごきだしととまりかた", "Départ et arrêt de l'image.", "Wie das Bild anfährt und anhält.")
                          : SAYS("INSTANT IS THE ORIGINAL'S WAY.", "「すぐ」はオリジナル", "Directe : comme l'original.", "Sofort ist wie im Original.");
+    case COMFORT_SLANTS:
+        return line == 0 ? SAYS("EVEN: AS FAST AS STRAIGHT ON.", "まっすぐとおなじはやさ", "Égales : comme tout droit.", "So schnell wie geradeaus.")
+                         : SAYS("ORIGINAL: NEARLY HALF AS FAST AGAIN.", "オリジナルはもっとはやい", "Original : presque moitié plus vite.", "Original: fast um die Hälfte schneller.");
     default:
         return "";
     }

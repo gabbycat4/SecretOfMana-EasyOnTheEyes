@@ -102,6 +102,99 @@ static int frames_of_ground(void)
     return 1;
 }
 
+/* ---- slanting ways ---- */
+
+typedef struct Slant {
+    s8 way_x, way_y;                    /* -1 or 1 */
+    u8 part, part_before;               /* eighths of a dot that he has gone over his whole ones, the same both ways */
+    bool tried, shortened;              /* a slanting step in this frame */
+    bool barred;                        /* the last one did not come out: there is a wall */
+    s16 from_x, from_y;
+    s8 step_x, step_y;
+    GlideWay rest;                      /* what is left of the parts of ways that are over */
+} Slant;
+static KEEP Slant slants[HEROES];
+
+enum { EIGHTHS = 8, PARTS_AN_EIGHTH = GLIDE_PARTS / EIGHTHS };
+
+static GlideWay slant_parts(const Slant *s, int part)
+{
+    return (GlideWay){ s->rest.x + s->way_x * part * PARTS_AN_EIGHTH, s->rest.y + s->way_y * part * PARTS_AN_EIGHTH };
+}
+
+/* The way is over: it had come to that part of a dot. */
+static void slant_ends(Slant *s, int part)
+{
+    s->rest = slant_parts(s, part);
+    s->part = s->part_before = 0;
+}
+
+void even_slant(const Actor *a, s8 *across, s8 *down)
+{
+    enum { SQUARE = 181 };              /* 256 through the square root of 2 */
+    const int size = abs(*across);
+    const s8 way_x = *across < 0 ? -1 : 1, way_y = *down < 0 ? -1 : 1;
+    Slant *s;
+
+    if (!actor_is_hero(a) || a->player == 0 || size == 0 || size != abs(*down) || comfort_of(COMFORT_SLANTS) != SLANTS_EVEN || !even_poses())
+        return;
+    if (g.event_state != EVENT_NONE || g.leave_state != 0 || on_stairs(a) || a->speed_x * way_x <= 0 || a->speed_y * way_y <= 0)
+        return;
+    s = &slants[actor_number(a)];
+    if (s->way_x != way_x || s->way_y != way_y)
+        slant_ends(s, s->part);
+    s->way_x = way_x;
+    s->way_y = way_y;
+    s->tried = true;
+    s->shortened = !s->barred;
+    if (s->shortened) {
+        const int eighths = s->part + (size * EIGHTHS * SQUARE + GLIDE_PARTS / 2) / GLIDE_PARTS;
+
+        s->part_before = s->part;
+        s->part = (u8)(eighths % EIGHTHS);
+        *across = (s8)(way_x * (eighths / EIGHTHS));
+        *down = (s8)(way_y * (eighths / EIGHTHS));
+    }
+    s->from_x = a->x;
+    s->from_y = a->y;
+    s->step_x = *across;
+    s->step_y = *down;
+}
+
+static s32 towards_nothing(s32 at)
+{
+    enum { SLOWLY = GLIDE_PARTS / 16 };
+
+    return at > SLOWLY ? at - SLOWLY : at < -SLOWLY ? at + SLOWLY : 0;
+}
+
+/* Behind the frame: whether the step came out, and how far he is shown over his whole dots. */
+static GlideWay slant_step(const Actor *a)
+{
+    Slant *s = &slants[actor_number(a)];
+    const bool came_out = short_way(a->x - s->from_x, g.map_wrap_width) == s->step_x && short_way(a->y - s->from_y, g.map_wrap_height) == s->step_y;
+
+    if (!s->tried) {
+        slant_ends(s, s->part);
+        s->barred = false;
+    } else {
+        s->barred = !came_out;
+        if (s->barred || !s->shortened)
+            slant_ends(s, s->shortened ? s->part_before : s->part);
+    }
+    s->rest = (GlideWay){ towards_nothing(s->rest.x), towards_nothing(s->rest.y) };
+    s->tried = false;
+    return slant_parts(s, s->part);
+}
+
+static bool somebody_slants(void)
+{
+    for (int i = 0; i < HEROES; i++)
+        if (slants[i].part != 0 || slants[i].part_before != 0)
+            return true;
+    return false;
+}
+
 static int frames_of_hero(const Actor *a)
 {
     if (is_led(a))
@@ -260,6 +353,8 @@ static void forget(void)
         track_forget(&people[i]);
     for (int i = 0; i < LAYERS; i++)
         track_forget(&layers[i]);
+    for (int i = 0; i < HEROES; i++)
+        slants[i] = (Slant){ 0 };
 }
 
 void even_step(void)
@@ -282,9 +377,15 @@ void even_step(void)
         }
         track_step(&people[i], (GlideWay){ (u16)a->x * GLIDE_PARTS, (u16)a->y * GLIDE_PARTS }, round,
                    actor_is_hero(a) ? frames_of_hero(a) : frames_of_other(a, people[i].frames / WHOLE));
+        if (actor_is_hero(a)) {
+            const GlideWay part = slant_step(a);
+
+            people[i].aside.x += part.x;
+            people[i].aside.y += part.y;
+        }
     }
     for (int i = 0; i < LAYERS; i++)
-        step_layer(i, frames_of_ground());
+        step_layer(i, somebody_slants() ? STAIRS_TURN : frames_of_ground());
     if (picture.second_alone)
         layers[SECOND_LAYER].aside = layers[FIRST_LAYER].aside;         /* a boss, who stands on the ground */
 }

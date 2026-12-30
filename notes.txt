@@ -106,3 +106,18 @@ STEP 3a, THE GENTLE CAMERA AND THE COMFORT PAGE: Dec 30, put in, not yet built o
     SOM_GLIDE=0: 407 of 407 pictures as the author's. --ahead-check: as before. The page was drawn and looked at.
   OPEN: in one place of the 130 the ground went 5 dots aside and back once (the author's wide view choosing where to lie?). Look at it if she ever sees it.
   NEXT: 3b, the diagonals (Even / Original). Walking slantwise is 1.41 times faster in the original.
+
+STEP 3a ON THE REAL PC: DONE Dec 30. She says: Gentle is amazing, nothing looked wrong. She tried Gentle and Soft and prefers Gentle (it is the usual one).
+  step3a/pace4.txt, 144 s: 99.92 % of the steps got 4 pictures, by refreshes 99.57 %; the clock let go once, for a second.
+
+STEP 3b, EVEN DIAGONALS: Dec 30, put in, not yet built or seen on the real PC
+  Comfort page, second row: Diagonals, Even (usual) / Original. In the original one walks slantwise 1.41 times as fast.
+  Even: the leader goes 11 dots in 8 steps each way in place of 16 (1.94 a step in all, straight on it is 2), dashing 17 in place of 24. Whole dots, spread evenly, so walls and
+    doors see nothing new. He is shown at the parts of a dot between (known exactly, so no delay), and the camera's 8 steps take the rest out (eyes/even.c, even_slant).
+    Along a wall he has his full speed. Not in events, on stairs, while leaving a place, in a network game, or with SOM_GLIDE=0.
+    This one changes the game a little: it is the only row that does. His pose is chosen by the speed the game wanted, so nothing flickers (Chrono's lesson).
+  TESTED (four pictures a step, run ahead on): slanting: 1.38 dots each way in every step. About 130 places, slanting ways into walls and corners with all three heroes, 62,700 steps:
+    12,791 slanting steps, nobody who stands slides (830,000 looks), jolts of the ground 10, as with Original; the friends keep up as well (further than 100 dots: 0.49 % both).
+    SOM_GLIDE=0: 407 of 407 pictures as the author's. --ahead-check: the same with and without.
+  SEEN ON THE WAY, not new: with the step run ahead the first step after pressing a direction is two at once, and on letting go there is sometimes one step back (a wrong guess taken
+    back, 1/60 s). It has been so since 2a and is the author's way. If she ever says "it twitches when I let go", look here.

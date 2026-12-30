@@ -35,6 +35,11 @@ typedef enum Going { GOING_BY_HIS_STEP, GOING_AT_A_WALK, GOING_AT_A_RUN } Going;
 struct Actor;
 Going even_going(const struct Actor *a, bool ran);
 
+/* A step of the leader that goes across and down at once is shortened so that he is as fast as straight on, if the player wants it (eyes/comfort.h): 11
+   dots in 8 steps in place of 16, dashing 17 in place of 24. They are whole dots, so for walls and doors there is nothing new, and he is shown at the
+   parts of a dot between them. One who goes along a wall has his full speed. This one changes the game, so a network game has none of it. */
+void even_slant(const struct Actor *a, s8 *across, s8 *down);
+
 void even_step(void);                   /* behind each step of the game, when the view has followed */
 
 /* What is to be added to the place on the map, in 256ths of a dot. */

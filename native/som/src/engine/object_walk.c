@@ -363,6 +363,7 @@ bool ObjectStepBegin(ObjectStep *step, Actor *a, u8 width)
     step->width = width;
     step->plane = a->plane;
     ObjectWalkOnGround(step);
+    even_slant(a, &step->across, &step->down);
     return step->across != 0 || step->down != 0;
 }
 
