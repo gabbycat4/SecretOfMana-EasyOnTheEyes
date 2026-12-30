@@ -10,6 +10,7 @@
 #include "engine/pads.h"
 #include "engine/screen_fades.h"
 #include "engine/world_maps.h"
+#include "eyes/soar.h"
 
 KEEP FlightState flight;
 
@@ -72,6 +73,7 @@ static void set_up(void)
 {
     picture.dark = true;
     video_screen(SCREEN_FLIGHT);
+    soar_begin();
     FlightClear();
     FlightGroundForget();
     FlightCompassLoad();

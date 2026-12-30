@@ -6,6 +6,7 @@
 
 #include "data/data.h"
 #include "engine/flight_shows.h"
+#include "eyes/soar.h"
 
 enum { WORLD = 4096 };                  /* the world comes round after so many dots */
 enum { HOVER_HEIGHT = 0xD0 };           /* how high it hovers */
@@ -181,6 +182,7 @@ static int put_pieces(const HoverPiece *piece, int count, u8 x, u8 y, int sprite
         g.sprites[sprite].x = (s16)across;
         g.sprites[sprite].y = sprite_line((u8)down);
         g.sprites[sprite].look = piece->look;
+        g.sprites[sprite].figure = SOAR_HOVER;
         sprite++;
     }
     return sprite;
@@ -226,6 +228,7 @@ int FlightHoverUpdate(int sprite)
     }
 
     flight.hover_in_sight = true;
+    soar_hover(seen.x, seen.y);
 
     const u8 *shown = data_at(SET_HOVER_PICTURES, data.flight_hover_pictures[seen.size]);
     sprite = put_pieces((const HoverPiece *)(shown + 1), shown[0], seen.x, seen.y, sprite);

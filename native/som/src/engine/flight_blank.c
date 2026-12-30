@@ -5,6 +5,9 @@
 #include "engine/flight_horizon.h"
 #include "engine/flight_load.h"
 #include "engine/flight_shows.h"
+#include "eyes/calm.h"
+#include "eyes/even.h"
+#include "eyes/soar.h"
 #include "plus/world.h"
 
 enum { MODE_SKY = 1, MODE_GROUND = 7 };                 /* picture.mode */
@@ -28,6 +31,26 @@ static void show_pictures(void)
                            &g.flight_ground_shown[flight.mist_picture * TILE_DOTS], 1);
 }
 
+/* The calm form of the flash: the red goes slowly, as far as it is missing on the average of the original's, and comes back. */
+static void show_shimmer(int frame)
+{
+    enum { COLOURS_ALL = 256, HALF = 128, FRAMES = 128, PART = 31, WHOLE = 256 };
+    const int way = frame < FRAMES / 2 ? frame : FRAMES - 1 - frame, much = way * WHOLE / 2 / (FRAMES / 2 - 1) / 2;
+    u16 colours[COLOURS_ALL];
+
+    for (int i = 0; i < COLOURS_ALL; i++) {
+        const u16 real = i < HALF ? g.screen_palettes[i] : g.sprite_palettes[i - HALF], other = g.map_colours[i];
+
+        colours[i] = 0;
+        for (int at = 0; at < 15; at += 5) {
+            const int one = real >> at & PART;
+
+            colours[i] |= (u16)((one + (((other >> at & PART) - one) * much + WHOLE / 2) / WHOLE) << at);
+        }
+    }
+    video_colours(0, COLOURS_ALL, colours);
+}
+
 /*
  * @routine C0:8A79 FlightSendColours
  * WHAT IT DOES: Makes the flight flash while the hovering thing is in the sky: in the first quarter of every 512 frames all
@@ -39,6 +62,10 @@ static void show_flash(void)
 
     if (!(g.flight_kind & FLIGHT_HOVERING) || g.frame_counter & QUIET)
         return;
+    if (calm_flashes()) {
+        show_shimmer(g.frame_counter & (QUIET / 3 - 1));
+        return;
+    }
     if (g.frame_counter & REAL) {
         video_colours(0, HALF, g.screen_palettes);
         video_colours(HALF, HALF, g.sprite_palettes);
@@ -144,6 +171,7 @@ void FlightShowFrame(void)
         show_from_above();
     else
         show_slanted();
+    soar_step();
 }
 
 /*

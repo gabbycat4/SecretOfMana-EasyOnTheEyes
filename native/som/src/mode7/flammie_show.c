@@ -2,6 +2,7 @@
 #include "mode7/flammie.h"
 
 #include "audio/orders.h"
+#include "eyes/soar.h"
 #include "mode7/flammie_parts.h"
 #include "system/frame.h"
 #include "video/video.h"
@@ -19,6 +20,7 @@ static KEEP struct {
     int speed, frames;          /* lines a frame, and the frames left before it falls */
     int angle;
     u16 size;                   /* 1 for a dot */
+    float true_size;            /* the same before it is cut (eyes/soar.h) */
     u16 doubled;                /* the size at the last doubling */
     int size_step;              /* frames since then */
     s16 scroll_down;
@@ -34,6 +36,7 @@ static void set_middle(s16 place)
 /* The turned layer with nothing round it, its picture out of sight below. */
 static void set_up_screen(void)
 {
+    soar_begin();
     video_screen(SCREEN_SHOW);
     video_plain();
     video_sums(0);
@@ -65,6 +68,7 @@ static void climb_into_sky(void)
 {
     FlightFlammieSkyLines(show.climbed, show.sky);
     FlightFlammieSendSprites();
+    soar_arrival(show.climbed, 0, 0, 0, 0);
     picture.main = SHOW_1 | SHOW_SPRITES;
     show.climbed += SKY_STEP;
     FlightFlammieDrawSky(show.climbed);
@@ -74,6 +78,7 @@ static void climb_into_sky(void)
 static bool slow_down(void)
 {
     FlightFlammieSendSprites();
+    soar_arrival(show.climbed, 0, 0, 0, 0);
     show.climbed += show.speed;
     if (--show.frames == 0) {
         show.frames = FRAMES_A_SPEED;
@@ -93,9 +98,11 @@ static void appear(void)
     set_middle(0xFF);
     show.angle = 48;
     show.size = 1;
+    show.true_size = 1;
     show.doubled = 1;
     show.size_step = 0;
     FlightFlammieSetMatrix(show.angle, show.size);
+    soar_arrival(show.climbed, show.angle, show.true_size, show.scroll_down, 0xFF);
     show.climbed++;
     FlightFlammieDrawSky(show.climbed);
 }
@@ -107,10 +114,12 @@ static bool come_closer(void)
     picture.ground.y = show.scroll_down--;
     set_middle(0x10);
     FlightFlammieSetMatrix(show.angle, show.size);
+    soar_arrival(show.climbed, show.angle, show.true_size, picture.ground.y, 0x10);
     show.angle = show.angle > 0 ? show.angle - 1 : TURN_STEPS - 1;
 
     /* the size of the next frame lies between one doubling and the next */
     show.size = (u16)(show.doubled + show.doubled * show.size_step / SIZE_STEPS);
+    show.true_size = (float)show.doubled * (1 + (float)show.size_step / SIZE_STEPS);
     show.climbed++;
     if (++show.size_step == SIZE_STEPS) {
         show.doubled = (u16)(show.doubled << 1);

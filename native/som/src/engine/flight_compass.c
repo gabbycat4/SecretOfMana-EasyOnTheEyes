@@ -2,6 +2,8 @@
 #include "engine/flight_parts.h"
 
 #include "data/data.h"
+#include "eyes/even.h"
+#include "eyes/soar.h"
 
 enum { COMPASS_TILE = 0x100, COMPASS_TILES = 5 };
 enum { MARKS = 8, MARK_STEPS = 128 };           /* round a circle of 1024 */
@@ -24,15 +26,17 @@ void FlightCompassLoad(void)
  */
 static int draw_mark(int away, const u16le *looks, int count, int sprite)
 {
-    enum { MIDDLE = 128, LINE = 16, WIDE = 8, RIGHT_EDGE = 256 };
+    enum { MIDDLE = 128, LINE = 16, WIDE = 8, RIGHT_EDGE = 256, BEHIND = 96 };      /* it is shown so far behind at the most (eyes/soar.h) */
 
+    const int more = even_poses() ? BEHIND : 0;
     int x = MIDDLE - (away + (away >> 1)) - count * WIDE / 2;
     for (int i = 0; i < count; i++, x += WIDE) {
-        if (x < -WIDE - view.x || x >= RIGHT_EDGE + view.x)
+        if (x < -WIDE - view.x - more || x >= RIGHT_EDGE + view.x + more)
             continue;
         g.sprites[sprite].x = (s16)x;
         g.sprites[sprite].y = LINE;
         g.sprites[sprite].look = looks[i];
+        g.sprites[sprite].figure = SOAR_COMPASS;
         sprite++;
     }
     return sprite;

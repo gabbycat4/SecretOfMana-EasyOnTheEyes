@@ -2,6 +2,7 @@
 #include "engine/flight_parts.h"
 
 #include "data/data.h"
+#include "eyes/even.h"
 
 enum { SHAPE_LINES = 16 };
 
@@ -60,12 +61,21 @@ void FlightShadowDraw(void)
 
 /*
  * What the original's FlightSendColours does for the shadow: a new shape is shown for one picture, and the next one has
- * none, as FlightShadowDraw makes none while one is on the screen.
+ * none, as FlightShadowDraw makes none while one is on the screen. That flickers: made even (eyes/soar.h) it is there in both, half as dark.
  */
 void FlightShadowShow(void)
 {
     bool shown = flight.shadow == SHADOW_READY;
 
+    picture.shade = even_poses() && flight.shadow != SHADOW_NONE;
+    if (picture.shade) {
+        video_lines(LINE_WINDOW_1_LEFT, 0, LINES, left_sides);
+        video_lines(LINE_WINDOW_1_RIGHT, 0, LINES, right_sides);
+        picture.window_use[0] = (WindowUse){ .first = false };
+        picture.window_main = 0;
+        flight.shadow = shown ? SHADOW_SHOWN : SHADOW_NONE;
+        return;
+    }
     if (shown) {
         video_lines(LINE_WINDOW_1_LEFT, 0, LINES, left_sides);
         video_lines(LINE_WINDOW_1_RIGHT, 0, LINES, right_sides);

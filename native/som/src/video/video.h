@@ -151,6 +151,7 @@ typedef struct Picture {
     WindowUse window_use[6];    /* layers 1 to 4, sprites, colour sums */
     u8 window_main, window_sub; /* SHOW_ bits: which are cut out of the main and the sub screen in the window */
     bool subtract, half, add_sub_screen;
+    bool shade;                 /* the flight: the ground in the window of the lines is half as light (eyes/soar.h) */
     u8 sum_layers;              /* SHOW_ bits */
     u8 clip, prevent;           /* Where: main screen black; no colour sums */
     u16 fixed_colour;

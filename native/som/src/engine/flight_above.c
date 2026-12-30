@@ -2,6 +2,7 @@
 #include "engine/flight_parts.h"
 
 #include "data/data.h"
+#include "eyes/even.h"
 
 bool FlightSeenFromFront(void)
 {
@@ -45,11 +46,14 @@ static void draw_part(CreaturePart part, const u8 *picture, int across, int down
         tilt = flight.turn == TURN_LEFT ? -1 : 1;
         shift *= tilt;
     }
+    const int first = g.sprite_next;
     if (flight.from_front && !FlightSeenFromFront()) {
         put_turned_round(picture, flight.places[part] - shift - across, LINE - down, tilt);
+        FlightPartDrawn(part, first, (float)(flight.places[part] - shift), LINE, flight.places[part] - shift, LINE);
         return;
     }
     FlightPutSprites(picture, (u8)(flight.places[part] + shift + across), (u8)(LINE + down), tilt);
+    FlightPartDrawn(part, first, (float)(flight.places[part] + shift), LINE, flight.places[part] + shift, LINE);
 }
 
 /* How far a part goes to the side while the creature turns. */
@@ -126,6 +130,17 @@ void FlightDrawFromAbove(void)
 {
     FlightView view = FlightCreatureView();
 
+    if (even_poses()) {
+        g.sprite_next = 0;
+        draw_last(view);
+        draw_fifth(view);
+        draw_fourth(view);
+        draw_third(view);
+        draw_second(view);
+        draw_first(view);
+        FlightHideRestOfSprites();
+        return;
+    }
     if (g.frame_counter & 1) {
         draw_second(view);
         draw_first(view);

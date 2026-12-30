@@ -28,8 +28,10 @@ static void put_hero(int hero, int x, int y)
     const HeroPicture *shown = &hero_pictures[flight.hero_set][hero];
     int first = g.sprite_next;
     SpritePutPieces(shown->pieces, shown->count, x, y);
-    for (int i = first; i < g.sprite_next; i++)
+    for (int i = first; i < g.sprite_next; i++) {
         g.sprites[i].large = true;
+        g.sprites[i].figure = 0;
+    }
 }
 
 /*

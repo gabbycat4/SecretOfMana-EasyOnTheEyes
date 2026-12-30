@@ -90,6 +90,7 @@ const u8 *FlightPartPicture(u16 link);  /* a picture of a part, by its link in t
 const u8 *FlightPartPictureOf(u16 list, int number);    /* one of the two or three a list has */
 int FlightWingPicture(void);            /* which of two pictures is shown: they change every eight frames */
 void FlightPutSprites(const u8 *part_picture, u8 x, u8 y, int tilt);
+void FlightPartDrawn(CreaturePart part, int first, float x, float y, int put_x, int put_y);     /* for eyes/soar.h */
 void FlightHideRestOfSprites(void);     /* from g.sprite_next to the 64th */
 void FlightPlaceParts(void);            /* the parts go to their goals at once */
 void FlightAimParts(void);              /* new goals, for the turn it makes */

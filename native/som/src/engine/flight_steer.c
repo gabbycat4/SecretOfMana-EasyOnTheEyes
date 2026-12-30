@@ -4,6 +4,7 @@
 #include <stdlib.h>
 
 #include "engine/flight_horizon.h"
+#include "eyes/soar.h"
 
 /* Turns the heading by some of its 1024 steps, and the horizon with it. */
 static void turn_heading(FlightTurn turn, int steps)
@@ -272,6 +273,7 @@ static FlightStep set_speed(void)
 void FlightMove(void)
 {
     FlightStep step = set_speed();
+    soar_moved(flight.slowness, flight.from_front);
     if (!flight.from_front) {
         step.x = -step.x;
         step.y = -step.y;

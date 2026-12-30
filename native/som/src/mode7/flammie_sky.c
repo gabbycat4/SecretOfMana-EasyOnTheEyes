@@ -2,6 +2,7 @@
 #include "mode7/flammie_parts.h"
 
 #include "data/data.h"
+#include "eyes/even.h"
 #include "video/video.h"
 
 enum { SKY_BOTTOM = 0x320, SCREEN_LINES = 224 };
@@ -24,10 +25,12 @@ void FlightFlammieSkyLines(int climbed, u16 sky)
    that would be seen, and it comes in line by line. */
 static bool find_line(int place, int upper, int height, int *line)
 {
+    enum { STEP_MOST = 16 };
     int first = view_is_larger() ? -view.y - height + 1 : 0;
+    int last = SCREEN_LINES + view.y + (even_poses() ? STEP_MOST : 0);      /* between two steps it is still to be seen (eyes/soar.h) */
 
     *line = place - upper;
-    return *line >= first && *line < SCREEN_LINES + view.y;
+    return *line >= first && *line < last;
 }
 
 /* A cloud in the game's data: column, then its line of the sky. */

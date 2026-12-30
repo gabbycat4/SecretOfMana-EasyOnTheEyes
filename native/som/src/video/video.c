@@ -4,6 +4,7 @@
 #include "video/wide_ground.h"
 #include "eyes/even.h"
 #include "eyes/glide.h"
+#include "eyes/soar.h"
 
 #include <stdarg.h>
 #include <stdio.h>
@@ -820,6 +821,8 @@ static GlideWay layer_glides(int layer)
 {
     if (layer >= GLIDE_LAYERS)
         return (GlideWay){ 0, 0 };
+    if (soar_on())
+        return soar_layer(layer);
     if (!glide_on() && (layer == 0 || picture.second_sways))
         return sways_whole();
     return glide_layer(layer);
@@ -898,10 +901,13 @@ static void tell_step(void)
         }
     }
     glide_step(&step);
+    soar_tell(screen == SCREEN_FLIGHT && !picture.dark && picture.brightness > 0, screen == SCREEN_SHOW && !picture.dark);
 }
 
 static GlideWay sprite_glides(const Sprite *s)
 {
+    if (soar_on() || soar_arrives())
+        return soar_figure(s->figure);
     if (!glide_on()) {
         const GlideWay ground = s->apart ? (GlideWay){ 0, 0 } : sways_whole();
 
@@ -970,6 +976,44 @@ static void draw_ground(const ScreenForm *form)
     if (shows_wide_ground())
         wide_ground_lay(&ground, picture.over.x, picture.over.y);
     nshvc_mode7_set(&ground);
+    if (soar_arrives())
+        soar_arrival_ground(frame.above);
+    if (soar_on()) {
+        const int first = soar_horizon() < -view.y ? -view.y : soar_horizon() + 1;
+
+        soar_ground(first, SCREEN_DOWN + view.y - first, shows_wide_ground() ? WIDE_GROUND : NARROW_GROUND);
+    }
+}
+
+/* What changes from line to line in a flight: from the horizon down the ground, and the haze over it. The shadow halves its light. */
+static bool soar_has(LineEffect e)
+{
+    switch (e) {
+    case LINE_SCROLL_Y_1: case LINE_FIXED_COLOUR: case LINE_MODE: case LINE_WINDOW_1_LEFT: case LINE_WINDOW_1_RIGHT:
+    case LINE_GROUND_A: case LINE_GROUND_B: case LINE_GROUND_C: case LINE_GROUND_D: case LINE_GROUND_Y:
+        return true;
+    default:
+        return false;
+    }
+}
+
+static void draw_flight_lines(void)
+{
+    enum { MODE_GROUND = 7 };
+    const int horizon = soar_horizon();
+
+    if (horizon >= 0) {
+        nshvc_line((u32)(horizon + 1), NSHVC_LINE_MODE, MODE_GROUND);
+        soar_haze(SCREEN_DOWN + view.y);
+    }
+    for (int line = 0; line < SCREEN_DOWN && picture.shade; line++) {
+        const s32 left = effects[LINE_WINDOW_1_LEFT].value[VIEW_Y_MOST + line], right = effects[LINE_WINDOW_1_RIGHT].value[VIEW_Y_MOST + line];
+
+        for (int at = 0; at < 2 && left <= right && line > horizon; at++) {
+            nshvc_line_from((u32)line, at == 0 ? left : right + 1, NSHVC_LINE_HALF, at == 0);
+            nshvc_line_from((u32)line, at == 0 ? left : right + 1, NSHVC_LINE_USE_FIXED, at == 0);
+        }
+    }
 }
 
 /* The sprites' palettes once more, as light as they are and grey. */
@@ -1237,7 +1281,7 @@ static void draw_line_effects(void)
         bool any = false, sent = true;
         s32 now = 0;
 
-        if (!lines->used)
+        if (!lines->used || (soar_on() && soar_has((LineEffect)e)))
             continue;
         for (int i = 0; i < ALL_LINES; i++) {
             int line = i - VIEW_Y_MOST + frame.above;
@@ -1257,6 +1301,11 @@ static void draw_line_effects(void)
 
 static void draw_line_colours(void)
 {
+    if (soar_arrives()) {               /* the sky comes in from above, and below it is black */
+        if (line_colours[0].count > 0 && soar_climbed() < LINES)
+            nshvc_line((u32)(soar_climbed() + frame.above), NSHVC_LINE_PALETTE, 0);
+        return;
+    }
     for (int line = 0; line < LINES; line++) {
         const LineColours *at = &line_colours[line];
 
@@ -1307,7 +1356,7 @@ static nshvc_limits limits_now(void)
         limits.layer_clip[1] = limits.layer_clip[SPRITE_LAYER] = 1;
     else if (!is_fixed() && view.y != 0)
         limits.sprite_wrap = 0;
-    if (glide_on())
+    if (glide_on() || soar_on() || soar_arrives())
         limits.sprite_wrap = 0;                         /* one can lie further below the picture than 16 lines */
     if (frame.on_map && view.y != 0 && !frame.foot_apart)
         limits.layer_clip[2] = 1;
@@ -1331,7 +1380,8 @@ void video_draw(float between)
     if (glide_asks())
         tell_step();
     glide_start(between);
-    shown.at_window = glide_on();
+    soar_start(between);
+    shown.at_window = glide_on() || soar_on() || soar_arrives();
     limits = limits_now();
     shown.origin_x = view.x;
     shown.origin_y = view.y - frame.above;
@@ -1350,6 +1400,8 @@ void video_draw(float between)
     draw_sprites(form);
     draw_windows_and_sums();
     draw_line_effects();
+    if (soar_on())
+        draw_flight_lines();
     draw_line_colours();
     if (screen == SCREEN_TURNED_MAP)
         end_ground();

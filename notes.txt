@@ -209,3 +209,26 @@ STEP 2d, FIRST PART, THE RING MENU: Dec 30, put in, not yet built or seen on the
     SOM_GLIDE=0: 407 of 407, and with rings 485 of 485 pictures as the author's. --ahead-check: nothing. Real build: links.
   STILL SO: the picture gets dark at once when the ring opens, and bright at once behind it. Not a flash, but it could be eased. Ask her.
     The rings of shops and of the smith glide too, but were not tried.
+
+STEP 2d, FIRST PART, ON THE REAL PC: DONE Dec 30. She says: everything was great, you got it perfect.
+
+STEP 2d, SECOND PART, THE FLIGHT (the cannon, Flammie): Dec 30, put in, not yet built or seen on the real PC
+  WHY it was uneven: the original's ground is Mode 7 with a matrix of whole 256ths and a place on whole dots, 60 times a second, and nothing of a flight glided yet. A spot low in the
+    picture changed its speed by 1.5 dots from step to step (middle), often by 10. Flammie's six parts were drawn in turn, half of them in each step. The shadow was there in every
+    other step only, black: it flickered 30 times a second. When a button is let go the turn goes on in five little jerks.
+  NOW (eyes/soar.h and soar.c; the engine: nshvc_mode7_rows, compose.c emit_m7_parts):
+    - the ground of each picture is worked out from where the flight is between two steps, with fractions, and narrows from one line of the window to the next. That and the
+      "weight" are what the airship of her Final Fantasy II has; she pointed at it. The engine already took the mean of the ground under each pixel.
+    - heading and height set out and stop softly, by the Comfort row Camera (Gentle 8 twice, Soft 16 twice, Instant none); the place over 8 steps, as the airship's eighth of a second.
+    - hills, sky, haze (a smooth fade now), compass and the thing that hovers late in the game go with it. Flammie's parts are all drawn in each step, and sway.
+    - the shadow stands still, half as dark: the same on the average.
+    - late in the game the flight's colours flash, 128 of every 512 steps: with Flashes on Calm the red goes slowly and comes back.
+    - the show of Flammie's coming glides too (sky, clouds, Flammie spinning; close up he was torn into lines).
+  TESTED: change of speed of the ground from one picture to the next, four a step: steered flight 1.6 dots -> 0.002 (middle), 9.3 -> 0.075 (95 of 100). Cannon 1.5 -> 0.004, 10.6 -> 0.065.
+    What is left over half a dot: the first fifth of a second after the shot (almost black, and one colour), and the dark moment when the two views change.
+    The shape lies on the original's with the camera on Instant. SOM_GLIDE=0: 407 of 407 on maps, 282 of 282 in flight as the author's. --ahead-check: nothing. Work for a picture:
+    0.6 ms at most of 4.2. Real build: links, no warnings.
+  A TRAP: thin wrong streaks in the ground on Claude's test machine come from its software graphics (llvmpipe takes one level for a whole block of pixels), also in the author's
+    program. Fetching each level on its own takes them away. Not a fault of the game. If she ever sees such streaks on her card, tell Claude.
+  STILL SO: in Gentle the ground is up to 25 dots behind where the flight is at full speed, so a landing is a little ahead of what one sees. The globe and the flat map of the world (Start in
+    flight) and maps that turn (three bosses) still go by whole dots. A steered Flammie on her PC: not before the story gives him to her.

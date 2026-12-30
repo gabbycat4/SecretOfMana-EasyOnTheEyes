@@ -252,6 +252,8 @@ void FlightPlaceHorizon(void)
     place_layer(&far_layer, lacks);
 }
 
+s32 FlightHorizonScroll(int layer) { return layer == 0 ? near_layer.scroll : far_layer.scroll; }
+
 void FlightHorizonShow(void)
 {
     if (view_is_larger()) {

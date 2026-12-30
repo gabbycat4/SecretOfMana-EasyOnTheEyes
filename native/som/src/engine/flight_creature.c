@@ -3,6 +3,8 @@
 
 #include "data/data.h"
 #include "engine/flight_shows.h"
+#include "eyes/even.h"
+#include "eyes/soar.h"
 
 enum { FLYER_SPRITES = 64 };            /* the first half of the sprites is the flyer's */
 
@@ -84,6 +86,14 @@ void FlightPutSprites(const u8 *picture, u8 x, u8 y, int tilt)
     }
 }
 
+/* The sprites from `first` on are this part's, which stands there. */
+void FlightPartDrawn(CreaturePart part, int first, float x, float y, int put_x, int put_y)
+{
+    for (int i = first; i < g.sprite_next; i++)
+        g.sprites[i].figure = (u8)(SOAR_PART + part);
+    soar_part(part, x, y, put_x, put_y);
+}
+
 /*
  * @routine C0:9BBD FlightDrawPart
  * WHAT IT DOES: Draws a part of the creature at its place, seen along the flight.
@@ -98,7 +108,9 @@ static void draw_part(CreaturePart part, const u8 *picture, int across, int down
     if (flight.from_front)
         x = MIDDLE_X + ((x - MIDDLE_X) >> 1);
     int y = LINE + data.creature_part_heights[flight.swings[part]] - flight.lift;
+    const int first = g.sprite_next;
     FlightPutSprites(picture, (u8)(x + across), (u8)(y + down), 0);
+    FlightPartDrawn(part, first, flight.from_front ? MIDDLE_X + (flight.places[part] - MIDDLE_X) / 2.0f : (float)x, (float)y, x, y);
 }
 
 /* @routine C0:9B4B FlightDrawPartFirst */
@@ -229,6 +241,27 @@ void FlightCreatureSetUp(void)
     flight.aimed_turn = TURN_NONE;
 }
 
+static void draw_all_along(FlightView view)
+{
+    g.sprite_next = 0;
+    if (flight.from_front) {
+        draw_first(view);
+        draw_second(view);
+        draw_third(view);
+        draw_fourth(view);
+        draw_fifth(view);
+        draw_last(view);
+    } else {
+        draw_last(view);
+        draw_fifth(view);
+        draw_fourth(view);
+        draw_third(view);
+        draw_second(view);
+        draw_first(view);
+    }
+    FlightHideRestOfSprites();
+}
+
 /* Seen along the flight: half of the parts in odd frames and half in even ones. The frame that starts takes the
    first sprites, the other goes on behind them and hides those left over. */
 static void draw_along(void)
@@ -236,6 +269,10 @@ static void draw_along(void)
     FlightView view = FlightCreatureView();
     bool odd = g.frame_counter & 1;
 
+    if (even_poses()) {             /* all of them, lying over each other as with the original */
+        draw_all_along(view);
+        return;
+    }
     if (flight.from_front) {
         if (odd) {
             g.sprite_next = 0;
