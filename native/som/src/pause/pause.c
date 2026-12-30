@@ -23,6 +23,7 @@
 #include "net/session.h"
 #include "net/steps.h"
 #include "pause/card.h"
+#include "pause/comfort_page.h"
 #include "pause/games.h"
 #include "pause/notice.h"
 #include "pause/panel.h"
@@ -54,6 +55,8 @@ static struct {
     bool on_games;              /* the page of the games that can be joined is shown in the menu's place */
     int game;                   /* what is chosen there */
     bool on_controls;           /* the page of the controls is */
+    bool on_comfort;            /* the page "Easy on the Eyes" */
+    int comfort;                /* what is chosen there */
 } menu = { .awaiting = NOTHING, .asked_again = NOTHING };
 
 /* ---- the menu's own controls ---- */
@@ -241,6 +244,7 @@ static void open_menu(int player, bool on_title)
     menu.card = CARD_NONE;
     menu.on_games = false;
     menu.on_controls = false;
+    menu.on_comfort = false;
     look_who_plays();
     if (!steps_run())                   /* a network game goes on behind it */
         sound_hold(true);
@@ -388,6 +392,38 @@ static PauseSays go_about_games(const Presses *now)
     return PAUSE_GAME_HELD;
 }
 
+/* ---- easy on the eyes ---- */
+
+static void choose_on_comfort(int item, int by)
+{
+    menu.comfort = item;
+    if (item == COMFORT_BACK)
+        menu.on_comfort = false;
+    else
+        comfort_turn((Comfort)item, by);
+}
+
+static PauseSays go_about_comfort(const Presses *now)
+{
+    if (now->click) {
+        int x, y, item;
+
+        place_on_screen(now->click_x, now->click_y, &x, &y);
+        item = comfort_at(x, y);
+        if (item != NOTHING)
+            choose_on_comfort(item, 1);
+    } else if (now->escape || now->back || now->menu_by != NOTHING) {
+        menu.on_comfort = false;
+    } else if (now->direction == BUTTON_UP || now->direction == BUTTON_DOWN) {
+        menu.comfort = comfort_beside(menu.comfort, now->direction == BUTTON_DOWN ? 1 : -1);
+    } else if (now->direction != 0 && menu.comfort != COMFORT_BACK) {
+        choose_on_comfort(menu.comfort, now->direction == BUTTON_RIGHT ? 1 : -1);
+    } else if (now->choose) {
+        choose_on_comfort(menu.comfort, 1);
+    }
+    return PAUSE_GAME_HELD;
+}
+
 /* ---- choosing ---- */
 
 static void leave_controls(void)
@@ -445,6 +481,10 @@ static PauseSays choose(int item)
     case ITEM_CONTROLS:
         menu.on_controls = true;
         menu.chosen = ITEM_BACK;
+        break;
+    case ITEM_COMFORT:
+        menu.on_comfort = true;
+        menu.comfort = 0;
         break;
     case ITEM_BACK:
         leave_controls();
@@ -509,6 +549,8 @@ static PauseSays go_about(const nshvc_input *in, const Presses *now)
         return go_about_card(now);
     if (menu.on_games)
         return go_about_games(now);
+    if (menu.on_comfort)
+        return go_about_comfort(now);
     if (now->click) {
         int item = item_clicked(now);
 
@@ -611,6 +653,8 @@ typedef struct MenuLook {
     bool game_there;                            /* if there is one */
     bool on_games;
     GamesLook games;
+    bool on_comfort;
+    ComfortLook comfort;
 } MenuLook;
 
 static void look_at_panel(PanelLook *look)
@@ -645,6 +689,9 @@ static void look_now(MenuLook *look)
     look->on_games = menu.on_games;
     if (menu.on_games)
         games_look(&look->games, menu.game);
+    look->on_comfort = menu.on_comfort;
+    if (menu.on_comfort)
+        comfort_look(&look->comfort, menu.comfort);
     look->game_there = quick_save_there() != QUICK_SAVE_NONE;
     if (look->game_there)
         memcpy(&look->game, quick_save_shown(), sizeof look->game);
@@ -656,6 +703,8 @@ static void draw_look(Canvas *c, const MenuLook *look)
         card_draw(c, look->card, look->answer, look->game_there && look->card != CARD_NO_NETWORK ? &look->game : NULL);
     else if (look->on_games)
         games_draw(c, &look->games);
+    else if (look->on_comfort)
+        comfort_draw(c, &look->comfort);
     else
         panel_draw(c, &look->panel);
 }

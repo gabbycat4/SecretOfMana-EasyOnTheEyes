@@ -1188,6 +1188,8 @@ static nshvc_limits limits_now(void)
         limits.layer_clip[1] = limits.layer_clip[SPRITE_LAYER] = 1;
     else if (!is_fixed() && view.y != 0)
         limits.sprite_wrap = 0;
+    if (glide_on())
+        limits.sprite_wrap = 0;                         /* one can lie further below the picture than 16 lines */
     if (frame.on_map && view.y != 0 && !frame.foot_apart)
         limits.layer_clip[2] = 1;
     return limits;

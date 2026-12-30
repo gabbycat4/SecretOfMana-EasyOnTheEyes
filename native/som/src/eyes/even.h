@@ -9,6 +9,12 @@
  * it to be seen. He sets out and stops softly for it. Of the leader and the ground, which stay together, that is done on stairs alone: a turn
  * there is 8 frames for all. Who has stood for so many frames is shown where he is, on a whole dot.
  *
+ * THE CAMERA. The game's own stands still while the leader is in the middle of the picture, and then goes at his full speed from one step to the
+ * next. The one that is shown is at the weighted middle of its last places (eyes/comfort.h): Gentle of 15 and Soft of 31, which are twice 8 and
+ * twice 16 taken together, so that nothing of the stairs is left in it either. Its speed grows and shrinks evenly, it is never where the game's
+ * has not been, and it comes to rest exactly where that one is. How far it stays behind has an end, so that nobody walks out of the picture.
+ * It takes a view that is put together anew (map_view.c); in one of the original's size the picture has no room for it.
+ *
  * The places are kept with the game's state, so that a step run ahead (system/kept.h) leaves nothing behind; but the game itself never asks for
  * them: walls, talk and blows go by its own places. In a network game nothing is evened.
  */
@@ -17,7 +23,9 @@
 
 #include "eyes/glide.h"
 
-enum { EVEN_MARGIN = 8 };               /* so many dots can the ground be shown aside of where it is, so what is as near to the picture is drawn */
+/* So many dots can the ground be shown aside of where it is, at the most; what is as near to the picture is therefore drawn too. */
+int even_reach_across(void);
+int even_reach_down(void);
 
 /* The heroes also changed between walking, running and standing with every halt, on stairs seven times a second. So on stairs they go on walking, and
    the two who follow have the pose that suits the speed they are shown at. It is the one thing here that the game keeps (Actor.animation); little

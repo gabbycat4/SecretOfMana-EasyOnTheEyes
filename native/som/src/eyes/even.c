@@ -1,17 +1,20 @@
 /* even.c: where everybody and the ground are shown (even.h). */
 #include "eyes/even.h"
 
+#include <math.h>
 #include <stdlib.h>
 
 #include "engine/map_run.h"
 #include "engine/map_parts.h"
 #include "engine/map_rooms.h"
+#include "engine/map_view.h"
 #include "engine/objects.h"
+#include "eyes/comfort.h"
 #include "system/state.h"
 #include "system/step.h"
 #include "video/video.h"
 
-enum { KEPT = 16, STAIRS_TURN = 8, PEOPLE_FRAMES = 12, JUMP = 16 * GLIDE_PARTS };
+enum { KEPT = 32, PEOPLE_MOST = 16, STAIRS_TURN = 8, PEOPLE_FRAMES = 12, JUMP = 16 * GLIDE_PARTS };
 enum { PEOPLE_BEHIND = 7 * GLIDE_PARTS / 2 };           /* the most that somebody is shown behind his place */
 enum { WHOLE = 16, LESS = 2 };          /* frames are counted in 16ths. Fewer come so slowly that nobody sees the way being made good */
 
@@ -109,7 +112,7 @@ static int frames_of_hero(const Actor *a)
 /* Whole turns of his pace, about PEOPLE_FRAMES in all, but fewer for the fast. Enemies are where they are, but for one turn. */
 static int frames_of_other(const Actor *a, int now)
 {
-    const int turn = a->pace + 1 < KEPT ? a->pace + 1 : KEPT;
+    const int turn = a->pace + 1 < PEOPLE_MOST ? a->pace + 1 : PEOPLE_MOST;
     const int across = abs(a->speed_x), down = abs(a->speed_y);
     const int speed = (across > down ? across : down) * GLIDE_PARTS / turn;
     int frames;
@@ -121,9 +124,79 @@ static int frames_of_other(const Actor *a, int now)
     if (speed == 0)
         return now;
     frames = (PEOPLE_FRAMES + turn - 1) / turn * turn;
-    while (frames > turn && (frames > KEPT || (frames - 1) * speed > 2 * PEOPLE_BEHIND))
+    while (frames > turn && (frames > PEOPLE_MOST || (frames - 1) * speed > 2 * PEOPLE_BEHIND))
         frames -= turn;
     return frames;
+}
+
+/* ---- the camera ---- */
+
+enum { MOST_ACROSS = 40, MOST_DOWN = 32, ROOM_KEPT = 8, REACH_OF_STAIRS = 8 };
+
+/* The turn that is taken twice; 0: the camera is the game's. */
+static int camera_turn(void)
+{
+    if (!picture.wide[MapRoomsHome()].on || g.door_number == 0)
+        return 0;
+    switch (comfort_of(COMFORT_CAMERA)) {
+    case CAMERA_INSTANT:
+        return 0;
+    case CAMERA_SOFT:
+        return 2 * STAIRS_TURN;
+    default:
+        return STAIRS_TURN;
+    }
+}
+
+static int less(int one, int other) { return one < other ? one : other; }
+static int most_across(void) { return less(MOST_ACROSS, MapViewSpare() * FIELD_DOTS - ROOM_KEPT); }
+
+static bool can_be_eased(void) { return glide_wanted() && !game_in_net() && picture.wide[FIRST_LAYER].on; }
+int even_reach_across(void) { return can_be_eased() ? MOST_ACROSS : REACH_OF_STAIRS; }
+int even_reach_down(void) { return can_be_eased() ? MOST_DOWN : REACH_OF_STAIRS; }
+
+/* Nearly the way itself while it is short, and never as much as `most`. */
+static s32 held_in(s32 way, int most)
+{
+    const float part = (float)way / (float)(most * GLIDE_PARTS);
+
+    return (s32)lrintf((float)way / sqrtf(1 + part * part));
+}
+
+static s32 no_more_than(s32 way, int most)
+{
+    most *= GLIDE_PARTS;
+    return way > most ? most : way < -most ? -most : way;
+}
+
+/* The places in the middle of the last frames count the most: 1, 2, 3 ... turn ... 3, 2, 1. */
+static GlideWay middle_of(const Track *t, GlideWay round, int turn)
+{
+    GlideWay sum = { 0, 0 };
+
+    for (int i = 1; i < 2 * turn - 1; i++) {
+        const int counts = i < turn ? i + 1 : 2 * turn - 1 - i;
+
+        sum.x += short_way(t->at[i].x - t->at[0].x, round.x) * counts;
+        sum.y += short_way(t->at[i].y - t->at[0].y, round.y) * counts;
+    }
+    return (GlideWay){ sum.x / (turn * turn), sum.y / (turn * turn) };
+}
+
+/* Soft stays further behind than Gentle by no more than SOFTER dots. That is held in between the two, which both go evenly: held in against the game's own
+   camera, some of its jolts would come back. Only a view that an event moves fast comes to the last bounds. */
+static GlideWay eased(const Track *t, GlideWay round, int turn)
+{
+    enum { SOFTER_ACROSS = 24, SOFTER_DOWN = 12 };
+    GlideWay way = middle_of(t, round, STAIRS_TURN);
+
+    if (turn > STAIRS_TURN) {
+        const GlideWay soft = middle_of(t, round, turn);
+
+        way.x += held_in(soft.x - way.x, SOFTER_ACROSS);
+        way.y += held_in(soft.y - way.y, SOFTER_DOWN);
+    }
+    return (GlideWay){ no_more_than(way.x, most_across()), no_more_than(way.y, MOST_DOWN) };
 }
 
 /* ---- the ground ---- */
@@ -170,11 +243,15 @@ static void step_layer(int number, int frames)
         at.x += part.x;
         at.y += part.y;
         track_step(&layers[number], at, round, frames);
+        if (camera_turn() != 0)
+            layers[number].aside = eased(&layers[number], round, camera_turn());
         layers[number].aside.x += part.x;
         layers[number].aside.y += part.y;
         return;
     }
     track_step(&layers[number], at, round, frames);
+    if (camera_turn() != 0)
+        layers[number].aside = eased(&layers[number], round, camera_turn());
 }
 
 static void forget(void)

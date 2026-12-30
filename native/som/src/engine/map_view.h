@@ -26,6 +26,7 @@ void MapViewUpdate(void);               /* at the end of every update: brings pi
 int MapViewAside(void);
 int MapViewAsideOf(u16 scroll_x);       /* for another scroll than the one in g */
 /* The first column of the view, and the first behind it, counted from the original's screen. */
+int MapViewSpare(void);                  /* fields put together on each side of the view, for a camera that is shown behind (eyes/even.h) and for the shaking */
 static inline int MapViewLeft(void) { return MapViewAside() - view.x; }
 static inline int MapViewRight(void) { return MapViewAside() + SCREEN_ACROSS + view.x; }
 

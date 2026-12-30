@@ -26,12 +26,12 @@ const char *control_name(int item) { return controls[item].name[language]; }
 
 /* ---- the lists ---- */
 
-enum { LISTS = 4, LIST_ITEMS = 5, COLUMNS = 2 };
+enum { LISTS = 4, LIST_ITEMS = 6, COLUMNS = 2 };
 
 static const struct List { const char *name[LANGUAGES]; int column; int items[LIST_ITEMS]; } lists[LISTS] = {      /* 0 ends one */
     { { "GAME", "ゲーム", "Jeu", "Spiel" }, 0, { ITEM_RESUME, ITEM_QUICK_SAVE, ITEM_QUICK_LOAD } },
     { { "LEAVE", "やめる", "Quitter", "Verlassen" }, 0, { ITEM_LEAVE, ITEM_TITLE, ITEM_QUIT } },
-    { { "SETTINGS", "せってい", "Réglages", "Einstellungen" }, 1, { ITEM_LANGUAGE, ITEM_ADD_LANGUAGE, ITEM_FULL_SCREEN, ITEM_FILTER, ITEM_CONTROLS } },
+    { { "SETTINGS", "せってい", "Réglages", "Einstellungen" }, 1, { ITEM_LANGUAGE, ITEM_ADD_LANGUAGE, ITEM_FULL_SCREEN, ITEM_FILTER, ITEM_CONTROLS, ITEM_COMFORT } },
     { { "PLAY TOGETHER", "いっしょにあそぶ", "Jouer ensemble", "Zusammen spielen" }, 1, { ITEM_HOST, ITEM_WATCH } }
 };
 
@@ -60,6 +60,8 @@ static const char *item_name(int item)
         return SAYS("FILTER", "フィルター", "Filtre", "Filter");
     case ITEM_CONTROLS:
         return SAYS("CONTROLS", "ボタン", "Commandes", "Steuerung");
+    case ITEM_COMFORT:
+        return SAYS("COMFORT", "めにやさしく", "Confort", "Komfort");
     case ITEM_HOST:
         return SAYS("HOST GAME", "ホスト", "Héberger", "Spiel hosten");
     case ITEM_WATCH:
@@ -87,7 +89,7 @@ static const char *item_now(int item, const PanelLook *look)
         if (look->asked_again == item)
             return look->guests ? SAYS("KICK ALL?", "本当に?", "Exclure ?", "Alle weg?") : SAYS("SURE?", "本当に?", "Sûr ?", "Sicher?");
         return on_or_off(look->hosting);
-    case ITEM_CONTROLS: case ITEM_ADD_LANGUAGE:
+    case ITEM_CONTROLS: case ITEM_COMFORT: case ITEM_ADD_LANGUAGE:
         return SAYS("...", "‥", "...", "...");
     default:
         return look->asked_again == item ? SAYS("SURE?", "本当に?", "Sûr ?", "Sicher?") : "";

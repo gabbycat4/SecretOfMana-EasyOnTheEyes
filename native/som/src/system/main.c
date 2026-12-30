@@ -4,6 +4,7 @@
 #include "audio/sound.h"
 #include "data/data.h"
 #include "engine/map_view.h"
+#include "eyes/comfort.h"
 #include "eyes/even.h"
 #include "input/controls.h"
 #include "input/told.h"
@@ -63,6 +64,7 @@ static void init(void)
     save_open();
     quick_save_open();
     settings_open();
+    comfort_open();
     session_open();
 }
 

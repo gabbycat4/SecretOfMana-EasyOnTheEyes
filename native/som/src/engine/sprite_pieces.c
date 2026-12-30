@@ -18,17 +18,17 @@ enum { PICTURE_HEIGHT = 0xE0 };
  */
 void SpritePutPiecesOf(u8 figure, const Piece *pieces, int count, int x, int y)
 {
-    const int left = MapViewLeft(), right = MapViewRight();
+    const int left = MapViewLeft(), right = MapViewRight(), reach = even_reach_across(), reach_down = even_reach_down();
 
     for (int i = 0; i < count && g.sprite_next < SPRITES; i++) {
         Sprite *s = &g.sprites[g.sprite_next];
         s16 across = (s16)(x + pieces[i].x);
         s16 down = (s16)(y + pieces[i].y);
 
-        if (down < -16 - EVEN_MARGIN - view.y || down >= PICTURE_HEIGHT + EVEN_MARGIN + view.y)
+        if (down < -16 - reach_down - view.y || down >= PICTURE_HEIGHT + reach_down + view.y)
             continue;
         s->y = down;
-        if (across < left - 16 - EVEN_MARGIN || across >= right + EVEN_MARGIN)
+        if (across < left - 16 - reach || across >= right + reach)
             continue;
         s->x = across;
         s->look = piece_look(pieces[i]);
@@ -165,8 +165,8 @@ static void SpritePutOneAtObject(const Actor *a, u16 look, int x)
     int down = a->screen_y - 8;
     int across = a->screen_x + x;
 
-    if (!can_be_seen(&down, 16 + EVEN_MARGIN, -view.y, PICTURE_HEIGHT + EVEN_MARGIN + view.y, g.map_wrap_height)
-        || !can_be_seen(&across, 32 + EVEN_MARGIN, MapViewLeft(), MapViewRight() + EVEN_MARGIN, g.map_wrap_width))
+    if (!can_be_seen(&down, 16 + even_reach_down(), -view.y, PICTURE_HEIGHT + even_reach_down() + view.y, g.map_wrap_height)
+        || !can_be_seen(&across, 32 + even_reach_across(), MapViewLeft(), MapViewRight() + even_reach_across(), g.map_wrap_width))
         return;
     if (g.sprite_next >= SPRITES)
         return;

@@ -1,0 +1,93 @@
+/* comfort_page.c: the page "Easy on the Eyes" of the pause menu (comfort_page.h). */
+#include "pause/comfort_page.h"
+
+#include "system/language.h"
+
+enum { LINE = 16, ROW = 20, HINT_LINES = 2, LEFT = 24, BACK_WIDE = 72 };
+enum { WIDE = SCREEN_ACROSS - 2 * LEFT, INSIDE = PAGE_HEAD + COMFORTS * ROW + 8 + HINT_LINES * LINE };
+enum { HIGH = (2 * WINDOW_CELL + INSIDE + 2 * WINDOW_CELL - 1) / (2 * WINDOW_CELL) * (2 * WINDOW_CELL), BACK_HIGH = LINE + 2 * WINDOW_CELL };
+
+static const Area page = { LEFT, (SCREEN_DOWN - HIGH - BACK_HIGH) / 2, WIDE, HIGH };
+
+static Area box_of(int item)
+{
+    if (item == COMFORT_BACK)
+        return (Area){ (SCREEN_ACROSS - BACK_WIDE) / 2, page.y + page.h, BACK_WIDE, BACK_HIGH };
+    return (Area){ page.x + WINDOW_CELL, page.y + WINDOW_CELL + PAGE_HEAD + item * ROW, page.w - 2 * WINDOW_CELL, ROW };
+}
+
+static const char *name_of(int row)
+{
+    switch (row) {
+    case COMFORT_CAMERA:
+        return SAYS("CAMERA", "カメラ", "Caméra", "Kamera");
+    default:
+        return "";
+    }
+}
+
+static const char *choice_of(int row, int now)
+{
+    switch (row) {
+    case COMFORT_CAMERA:
+        return now == CAMERA_GENTLE ? SAYS("GENTLE", "やさしい", "Douce", "Sanft")
+             : now == CAMERA_SOFT ? SAYS("SOFT", "とてもやさしい", "Très douce", "Sehr sanft") : SAYS("INSTANT", "すぐ", "Directe", "Sofort");
+    default:
+        return "";
+    }
+}
+
+static const char *hint_of(int row, int line)
+{
+    switch (row) {
+    case COMFORT_CAMERA:
+        return line == 0 ? SAYS("HOW THE PICTURE SETS OUT AND STOPS.", "がめんのうごきだしととまりかた", "Départ et arrêt de l'image.", "Wie das Bild anfährt und anhält.")
+                         : SAYS("INSTANT IS THE ORIGINAL'S WAY.", "「すぐ」はオリジナル", "Directe : comme l'original.", "Sofort ist wie im Original.");
+    default:
+        return "";
+    }
+}
+
+void comfort_look(ComfortLook *look, int chosen)
+{
+    look->chosen = chosen;
+    for (int row = 0; row < COMFORTS; row++)
+        look->now[row] = comfort_of((Comfort)row);
+}
+
+void comfort_draw(Canvas *c, const ComfortLook *look)
+{
+    enum { ASIDE = 8 };
+    const Area back = box_of(COMFORT_BACK);
+
+    canvas_clear(c);
+    canvas_page(c, page, SAYS("EASY ON THE EYES", "めにやさしく", "Doux pour les yeux", "Augenschonend"));
+    for (int row = 0; row < COMFORTS; row++) {
+        const Area box = box_of(row);
+        const char *now = choice_of(row, look->now[row]);
+        const int right = box.x + box.w - ASIDE, y = box.y + (ROW - LINE) / 2;
+
+        canvas_text(c, name_of(row), box.x + ASIDE, y, right, INK_WHITE);
+        canvas_text(c, now, right - text_width(now), y, right, INK_YELLOW);
+        if (row == look->chosen)
+            canvas_corners(c, box);
+    }
+    for (int line = 0; line < HINT_LINES; line++)
+        canvas_text_centred(c, hint_of(look->chosen, line),
+                            (Area){ page.x, page.y + page.h - WINDOW_CELL - (HINT_LINES - line) * LINE, page.w, LINE }, INK_GREY);
+    canvas_window(c, back, look->chosen == COMFORT_BACK, true);
+    canvas_text_centred(c, SAYS("BACK", "戻る", "Retour", "Zurück"), (Area){ back.x, back.y + WINDOW_CELL, back.w, LINE }, INK_WHITE);
+}
+
+int comfort_at(int x, int y)
+{
+    for (int item = 0; item <= COMFORT_BACK; item++) {
+        const Area box = box_of(item);
+
+        if (x >= box.x && x < box.x + box.w && y >= box.y && y < box.y + box.h)
+            return item;
+    }
+    return -1;
+}
+
+int comfort_beside(int item, int step) { return (item + step + COMFORT_BACK + 1) % (COMFORT_BACK + 1); }

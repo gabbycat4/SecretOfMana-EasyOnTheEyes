@@ -16,13 +16,15 @@ enum { CONTROLS_A_COLUMN = BUTTONS / 2 };
 /* What can be chosen. The first are the controls: the left column downwards, then the right one. They are there on their own page alone. */
 enum {
     ITEM_RESUME = BUTTONS, ITEM_QUICK_SAVE, ITEM_QUICK_LOAD, ITEM_LEAVE, ITEM_TITLE, ITEM_QUIT,
-    ITEM_LANGUAGE, ITEM_ADD_LANGUAGE, ITEM_FULL_SCREEN, ITEM_FILTER, ITEM_CONTROLS, ITEM_HOST, ITEM_WATCH,
+    ITEM_LANGUAGE, ITEM_ADD_LANGUAGE, ITEM_FULL_SCREEN, ITEM_FILTER, ITEM_CONTROLS, ITEM_COMFORT, ITEM_HOST, ITEM_WATCH,
     ITEM_DEFAULTS, ITEM_BACK, ITEM_PLAYER_1, ITEM_PLAYER_2, ITEM_PLAYER_3, ITEMS       /* the page of the controls, with those */
 };
 
 /* The BUTTON_ bit whose work in the game the row tells, and what it does. */
 u16 control_button(int item);
 const char *control_name(int item);
+
+_Static_assert((int)ITEMS <= 32, "each has its bit");
 
 enum { PROMPT_LINES = 2 };
 

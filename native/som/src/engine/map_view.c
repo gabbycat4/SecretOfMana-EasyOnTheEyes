@@ -299,17 +299,25 @@ static void send_rows(int layer, int at, const TilePicture *const fields[], int 
     }
 }
 
-/* Puts the fields in sight of a layer together, with one more on every side for the shaking. */
+int MapViewSpare(void)
+{
+    enum { MOST = 3, BY_ITSELF = 2 };       /* fields that the view reaches into over its own length */
+    const int room = WIDE_COLUMNS / 2 - (SCREEN_ACROSS + 2 * view.x) / FIELD_DOTS - BY_ITSELF;
+
+    return room / 2 > MOST ? MOST : room / 2 < 1 ? 1 : room / 2;
+}
+
+/* Puts the fields in sight of a layer together, with some more on every side. */
 static void make_layer(int number)
 {
-    enum { SPARE = 1 };
+    const int spare = MapViewSpare();
     MapLayer layer = MapLayerOf(number);
     bool by_rooms = MapRoomsHold(number);
     int x = stands[number].x, y = stands[number].y, seen_x = x + aside_of_layer(number, picture.aside);
-    int first_column = field_of(seen_x - view.x) - SPARE;
-    int first_row = field_of(y - view.y) - SPARE;
-    int columns = field_of(seen_x + SCREEN_ACROSS + view.x) + SPARE + 1 - first_column;
-    int rows = field_of(y + SCREEN_DOWN + view.y) + SPARE + 1 - first_row;
+    int first_column = field_of(seen_x - view.x) - spare;
+    int first_row = field_of(y - view.y) - spare;
+    int columns = field_of(seen_x + SCREEN_ACROSS + view.x) + spare + 1 - first_column;
+    int rows = field_of(y + SCREEN_DOWN + view.y) + spare + 1 - first_row;
     int screen_column = field_of(x), screen_row = field_of(y);
 
     for (int down = 0; down < rows; down++) {

@@ -24,6 +24,8 @@ ENGINE = pathlib.Path(os.environ.get('NSHVC_ROOT') or SOURCES.parents[3] / 'nati
 NOT_KEPT = [
     ('audio/driver/', None, 'the sound driver: on the audio thread, and the game sends it nothing in a step ahead'),
     ('pause/', None, "the pause menu: the real update's alone, or drawing"),
+    ('eyes/glide.c', None, 'drawing'),
+    ('eyes/comfort.c', None, "the real update's alone"),
     ('input/bindings.c', None, "the real update's alone"),
     ('input/touch_draw.c', None, 'drawing'),
     ('system/settings.c', None, "the real update's alone"),

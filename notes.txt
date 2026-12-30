@@ -88,3 +88,21 @@ STEP 2b, SECOND PART (Dec 30): her video (Waterpalaceglitchandstairs.mp4). She s
     This changes Actor.animation, which the game keeps: hardly more than the picture comes of it. Not with SOM_GLIDE=0, not in a network game.
     MEASURED, the palace, 1,718 steps: changes of animation: leader 58 -> 12, the girl 77 -> 24, the sprite 84 -> 26.
     SOM_GLIDE=0: 407 of 407 pictures as the author's. Nobody slides. --ahead-check: as before.
+
+STEP 2b ON THE REAL PC: DONE Dec 30. She says: the stairs look great, the wall is fixed. She also took the cannon and saw the upper world: most of it looked pretty good.
+
+STEP 3a, THE GENTLE CAMERA AND THE COMFORT PAGE: Dec 30, put in, not yet built or seen on the real PC
+  Pause menu, Settings: a row "Comfort" opens the page "Easy on the Eyes" (pause/comfort_page.c). First row: Camera, Gentle (usual) / Soft / Instant. New rows go there, at the end.
+  The choices are in eyes.sav beside the saved games (eyes/comfort.c). The author's "options" stays as it is.
+  CAMERA (eyes/even.c): only the shown one. Gentle: the weighted middle of the game's camera in the last 15 steps (8 taken twice), Soft of 31 (16 twice): multiples of 8, so the
+    stairs stay even. Behind by 14 dots walking and 21 dashing (Gentle); Soft further, but held in: 24 more across and 12 more down at the most, or she would run out of the
+    picture or under the status line (here one walks 2 dots a step, in Chrono 1). The limit acts between the two smooth cameras; against the game's own it let its jolts back in.
+    Never more than 40 across, 32 down. Not in a 4:3 window, behind door 0, in a network game: there as before.
+  The wide map is put together with 3 more fields on each side (map_view.c, MapViewSpare), and sprites are drawn 40 / 32 dots further out, so nothing is missing at the edges.
+  TESTED (four pictures a step, run ahead on):
+    Potos and a house, walking and dashing: biggest change of the ground's speed in one step: Instant 2 to 3 dots, Gentle and Soft under 0.4.
+    About 130 places, random walking, 48,900 steps for each: sudden changes of the ground's speed (half a dot or more): Instant 272, Gentle 10, Soft 10.
+      Nobody who stands slides (679,000 looks each). As many people appear inside the picture as without the camera (80: the game's own).
+    SOM_GLIDE=0: 407 of 407 pictures as the author's. --ahead-check: as before. The page was drawn and looked at.
+  OPEN: in one place of the 130 the ground went 5 dots aside and back once (the author's wide view choosing where to lie?). Look at it if she ever sees it.
+  NEXT: 3b, the diagonals (Even / Original). Walking slantwise is 1.41 times faster in the original.

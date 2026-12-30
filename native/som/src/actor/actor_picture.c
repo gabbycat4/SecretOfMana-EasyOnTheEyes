@@ -12,6 +12,7 @@
 #include "data/data.h"
 #include "engine/map_view.h"
 #include "engine/object_draw.h"
+#include "eyes/even.h"
 #include "plus/plus.h"
 #include "sprite/script_run.h"
 
@@ -220,9 +221,10 @@ static void show_piece(u8 figure, const SpritePiece *piece, ShownAt at, bool beh
     int x = (s16)(at.x + piece->x);
     int y = (s16)(at.y + piece->y);
     const bool apart = !(actor_look_seen & LOOK_SCROLLS);       /* it stands still on the screen */
-    const int left = apart ? -view.x : MapViewLeft();
+    const int left = apart ? -view.x : MapViewLeft(), reach = apart ? 0 : even_reach_across(), reach_down = apart ? 0 : even_reach_down();
 
-    if (x < left - MARGIN || x >= left + SCREEN_WIDTH + 2 * view.x || y < -MARGIN - view.y || y >= SCREEN_LINES + view.y || g.sprite_next >= SPRITES)
+    if (x < left - MARGIN - reach || x >= left + SCREEN_WIDTH + 2 * view.x + reach || y < -MARGIN - reach_down - view.y
+        || y >= SCREEN_LINES + reach_down + view.y || g.sprite_next >= SPRITES)
         return;
     g.sprites[g.sprite_next++] = (Sprite){
         .x = (s16)x,
