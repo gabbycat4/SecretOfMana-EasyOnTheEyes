@@ -9,11 +9,12 @@
 #include "system/types.h"
 
 /* The rows of the page. The first choice of each is the usual one, and behind the last comes the first. A new row goes to the end. */
-typedef enum Comfort { COMFORT_CAMERA, COMFORT_SLANTS, COMFORT_FLASHES, COMFORT_SHAKING, COMFORTS } Comfort;
+typedef enum Comfort { COMFORT_CAMERA, COMFORT_SLANTS, COMFORT_FLASHES, COMFORT_SHAKING, COMFORT_STEPS, COMFORTS } Comfort;
 enum { CAMERA_GENTLE, CAMERA_SOFT, CAMERA_INSTANT };    /* how the shown camera sets out and stops (eyes/even.h) */
 enum { SLANTS_EVEN, SLANTS_ORIGINAL };                  /* slantwise as fast as straight on, or full speed both ways at once */
 enum { FLASHES_CALM, FLASHES_ORIGINAL };                /* the ground white in every other step, and a beaten boss's burst (eyes/calm.h) */
 enum { SHAKING_GENTLE, SHAKING_OFF, SHAKING_ORIGINAL };  /* of the ground (eyes/sway.h) */
+enum { STEPS_SOFT, STEPS_ORIGINAL };                    /* a hero's head from pose to pose (eyes/even.h) */
 
 void comfort_open(void);                /* once, in init() */
 int comfort_of(Comfort row);

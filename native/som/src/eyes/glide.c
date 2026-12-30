@@ -143,3 +143,20 @@ GlideWay glide_figure(int figure)
     }
     return (GlideWay){ even.x + part_of(way.x), even.y + part_of(way.y) };
 }
+
+GlideHead glide_head(int hero)
+{
+    GlideHead now = step_ago(0)->head[hero];
+    const GlideHead *before = &step_ago(1)->head[hero];
+
+    now.there = on && now.there;
+    if (!now.there)
+        return now;
+    if (back != 0 && before->there) {
+        now.soft.x += part_of(before->soft.x - now.soft.x);
+        now.soft.y += part_of(before->soft.y - now.soft.y);
+    }
+    now.soft.x -= now.pose.x;
+    now.soft.y -= now.pose.y;
+    return now;
+}

@@ -877,6 +877,8 @@ static void tell_step(void)
         step.ground = picture.home;
         for (int i = 0; i < GLIDE_LAYERS; i++)
             find_layer(&step, i);
+        for (int i = 0; i < GLIDE_HEADS; i++)
+            step.head[i] = even_head(i);
         step.figure_even[0] = figure_even(0, step.layer_even[step.ground]);
         for (int i = 0; i < SPRITES; i++) {
             const Sprite *s = &sprites[i];
@@ -981,17 +983,74 @@ static void write_greys(void)
     nshvc_palette_write(SPRITE_COLOURS + GREY_PALETTE * STATUS_COLOURS, SPRITE_COLOURS, greys);
 }
 
+/* How far a line of a hero's picture is drawn aside: his head all the way, his feet not at all. */
+static GlideWay gives_way(const GlideHead *head, int line)
+{
+    const int high = head->feet - head->top;
+    int part = head->feet - line;
+
+    part = part < 0 ? 0 : part > high ? high : part;
+    return (GlideWay){ head->soft.x * part / high, head->soft.y * part / high };
+}
+
+static nshvc_sprite moved(nshvc_sprite s, GlideWay by)
+{
+    const s32 x = s.x_sub + by.x, y = s.y_sub + by.y;
+
+    s.x += dots_of(x);
+    s.y += dots_of(y);
+    s.x_sub = (s16)parts_of(x);
+    s.y_sub = (s16)parts_of(y);
+    return s;
+}
+
+/* A sprite of a hero in lines of 8 dots, each at its own place. Where two of them part, each is there once more, as far as the one below has gone: so
+   nothing can be seen between them. */
+static int put_strips(nshvc_sprite *list, nshvc_sprite whole_one, const GlideHead *head, int line)
+{
+    enum { TILES_A_ROW = 16 };
+    const int rows = whole_one.height;
+    int count = 0;
+
+    for (int row = 0; row < rows; row++) {
+        const int from = line + row * TILE_LINES;
+        nshvc_sprite strip = whole_one;
+
+        strip.height = 1;
+        strip.y += row * TILE_LINES;
+        strip.tile = (u16)(whole_one.tile + (whole_one.vflip ? rows - 1 - row : row) * TILES_A_ROW);
+        list[count++] = moved(strip, gives_way(head, from + TILE_LINES / 2));
+        list[count++] = moved(strip, gives_way(head, from + TILE_LINES + TILE_LINES / 2));
+    }
+    return count;
+}
+
+/* Whose picture is to give way: NULL, or his head. */
+static const GlideHead *head_of(const Sprite *s, GlideHead heads[GLIDE_HEADS])
+{
+    const int hero = (s->figure - 1) / FIGURE_PARTS;
+
+    if (s->figure == 0 || (s->figure - 1) % FIGURE_PARTS != FIGURE_BODY || hero >= GLIDE_HEADS || s->from != SPRITE_COMMON || !heads[hero].there)
+        return NULL;
+    return heads[hero].soft.x != 0 || heads[hero].soft.y != 0 ? &heads[hero] : NULL;
+}
+
 static void draw_sprites(const ScreenForm *form)
 {
     enum { TILE = 0x01FF, PALETTE_AT = 9, PRIORITY_AT = 12, ACROSS = 0x4000, DOWN = 0x8000 };
-    nshvc_sprite list[SPRITES];
+    enum { STRIPS_MOST = 4 };           /* of one, with those behind */
+    nshvc_sprite list[SPRITES * STRIPS_MOST];
+    GlideHead heads[GLIDE_HEADS];
     int count = 0;
     bool greys = false;
 
+    for (int i = 0; i < GLIDE_HEADS; i++)
+        heads[i] = glide_head(i);
     for (int i = 0; i < SPRITES; i++) {
         const Sprite *s = &sprites[i];
         u8 size = s->large ? picture.large_sprite : picture.small_sprite;
         bool shadow = s->from != SPRITE_EFFECT && (s->look & TILE) < picture.shadow_tiles;
+        const GlideHead *head;
         GlideWay way;
 
         if (s->y == SPRITE_OFF)
@@ -1012,6 +1071,9 @@ static void draw_sprites(const ScreenForm *form)
             .hflip = (s->look & ACROSS) != 0,
             .vflip = (s->look & DOWN) != 0
         };
+        head = head_of(s, heads);
+        if (head != NULL && size == 2)
+            count += put_strips(&list[count - 1], list[count - 1], head, s->y - s->stands_y) - 1;
     }
     if (greys)
         write_greys();

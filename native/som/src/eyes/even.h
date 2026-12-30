@@ -52,6 +52,13 @@ void even_trembles(const struct Actor *a, int across, int down);
 void even_layer_noted(const struct Actor *a);           /* the second layer is this one, */
 void even_layer_shown(void);                            /* and is placed where he was then */
 
+/* THE STRIDE. A hero's picture changes every fifth step, and in the wide stride his head is up to 5 dots lower than in the pose before: he goes evenly,
+   but his head hops. If the player wants it (eyes/comfort.h) the head goes there within a few steps, his feet stay where they are, and what is between
+   gives way line by line (video.c). Told when his picture has been made, and when it is drawn. */
+void even_pose_made(const struct Actor *a);
+void even_pose_drawn(const struct Actor *a);
+GlideHead even_head(int hero);
+
 /* What is to be added to the place on the map, in 256ths of a dot. */
 GlideWay even_actor(int number);
 GlideWay even_part(int number, int part);       /* the same of what is his: FIGURE_ (eyes/glide.h) */

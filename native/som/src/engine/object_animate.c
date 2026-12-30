@@ -9,6 +9,7 @@
 #include "engine/objects.h"
 #include "engine/spells.h"
 #include "engine/views.h"
+#include "eyes/even.h"
 #include "plus/plus.h"
 #include "plus/strikes.h"
 
@@ -76,6 +77,7 @@ static void show_step(Actor *a, const u8 *step)
         a->held_shift_y = (s8)((shift >> 4) - (shift >> 4 & 0x08) * 2);
     }
     ObjectMakeBodyFrame(a, entry->picture);
+    even_pose_made(a);
 }
 
 /*

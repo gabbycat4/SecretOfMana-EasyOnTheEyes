@@ -25,6 +25,14 @@ enum { FIGURE_BODY, FIGURE_SHADOW, FIGURE_HELD, FIGURE_GATHER, FIGURE_MISSILES, 
        FIGURE_PARTS };                  /* the outer digits of a number swing lower than the middle one, which is what he holds */
 enum { FIGURES_WANDERING = 160, FIGURES = 256 };        /* the first of those that go over the picture */
 
+/* A hero's head goes softly from one pose to the next (even.h): where it is in this pose and where it is to be seen, both from where he stands. */
+enum { GLIDE_HEADS = 3 };
+typedef struct GlideHead {
+    bool there;
+    GlideWay pose, soft;
+    s16 top, feet;                      /* first line of his picture and the last */
+} GlideHead;
+
 /* What of a step's picture moves. */
 typedef struct GlideStep {
     bool glides;                        /* it is a map that can be seen */
@@ -37,6 +45,7 @@ typedef struct GlideStep {
     bool there[FIGURES];
     GlideWay figure[FIGURES];           /* on the screen */
     GlideWay figure_even[FIGURES];      /* the same of theirs; of nobody's, one on the ground */
+    GlideHead head[GLIDE_HEADS];
 } GlideStep;
 
 bool glide_wanted(void);
@@ -48,6 +57,7 @@ void glide_forget(void);                /* another state has been put in place *
 
 bool glide_on(void);                    /* this picture glides */
 GlideWay glide_layer(int layer);        /* to be added to the layer's scroll */
+GlideHead glide_head(int hero);         /* soft: how far his head is to be drawn aside, his feet not at all; not there: nothing of that */
 GlideWay glide_figure(int figure);      /* and to the place of a sprite; of nobody's, one on the ground */
 
 #endif

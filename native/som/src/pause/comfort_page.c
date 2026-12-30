@@ -27,6 +27,8 @@ static const char *name_of(int row)
         return SAYS("FLASHES", "フラッシュ", "Éclairs", "Blitze");
     case COMFORT_SHAKING:
         return SAYS("SHAKING", "ゆれ", "Secousses", "Beben");
+    case COMFORT_STEPS:
+        return SAYS("STEPS", "あるきかた", "Pas", "Schritte");
     default:
         return "";
     }
@@ -45,6 +47,8 @@ static const char *choice_of(int row, int now)
     case COMFORT_SHAKING:
         return now == SHAKING_GENTLE ? SAYS("GENTLE", "やさしい", "Douces", "Sanft")
              : now == SHAKING_OFF ? SAYS("OFF", "なし", "Non", "Aus") : SAYS("ORIGINAL", "オリジナル", "Original", "Original");
+    case COMFORT_STEPS:
+        return now == STEPS_SOFT ? SAYS("SOFT", "ソフト", "Doux", "Weich") : SAYS("ORIGINAL", "オリジナル", "Original", "Original");
     default:
         return "";
     }
@@ -65,6 +69,9 @@ static const char *hint_of(int row, int line)
     case COMFORT_SHAKING:
         return line == 0 ? SAYS("OF EARTHQUAKES, BOSSES AND SPELLS.", "じしん、ボス、まほう", "Séismes, boss et sorts.", "Bei Erdbeben, Bossen und Zaubern.")
                          : SAYS("ORIGINAL: 30 TIMES A SECOND.", "オリジナルは1びょうに30かい", "Original : 30 fois par seconde.", "Original: 30-mal in der Sekunde.");
+    case COMFORT_STEPS:
+        return line == 0 ? SAYS("A HERO'S HEAD RISES AND SINKS SOFTLY.", "あるくとき、あたまがゆっくりうごく", "La tête des héros monte et descend", "Die Köpfe der Helden heben und")
+                         : SAYS("ORIGINAL: IT HOPS WITH EACH POSE.", "オリジナルはきゅうにうごく", "en douceur. Original : par bonds.", "senken sich weich. Original: ruckweise.");
     default:
         return "";
     }

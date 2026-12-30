@@ -174,3 +174,19 @@ STEP 2c, ENEMIES, BOSSES, WEAPONS, NUMBERS: Dec 30, put in, not yet built or see
     Nobody who stands slides: 296,000 looks. The four pictures of a step go alike: 0 uneven of 59,700.
     SOM_GLIDE=0: 407 of 407 pictures as the author's; in fights 301 of 301 as before this step (5 of them differ from the author's by the ledge mended in 2b). --ahead-check: nothing.
   NOT tested: shots of spells only few; pieces inside the picture of a spell still go by whole dots.
+
+STEP 2c ON THE REAL PC: DONE Dec 30. She says: everything seemed good with the bad guys. She has got to Gaia's Navel.
+
+STEP 2e, SOFT STEPS: Dec 30, put in, not yet built or seen on the real PC
+  Her video (Projects/SecretOfManawalkingwithweapon.mp4): walking with the sword he is "very jumpy between animations".
+  WHY: his picture changes every 5th step, 12 times a second, and the poses do not lie over each other: in the wide stride the boy's head is 4 dots lower sideways, 4 to 5 going down,
+    2 going up, and 1 to 2 aside (running up to 6). On her screen a dot is about 5 pixels. He goes evenly since 2a, so now one sees that his head and shoulders hop.
+  Comfort page, fifth row: Steps, Soft (usual) / Original.
+    Soft (even.c, step_stride; video.c, put_strips): where the head is in a pose is read from his picture (the middle of its topmost 10 lines). It is shown at the weighted middle of its
+    last 9 places. The feet stay where the pose has them. What is between gives way line by line, in strips of 8 dots; behind each lies one more, so there is no gap. Nothing is blended.
+    The weapon in his hand goes with him. All three heroes, standing, walking, running, creeping. Not in a blow, a spell, a fall, with an ailment, in a network game, with SOM_GLIDE=0.
+  TESTED (steps of the head from one step to the next): boy: 132 hops of a dot or more, the biggest 6.2 -> never more than 1.23 a step, 0.31 a picture. Girl 45 hops, 4.8 -> 0.97.
+    Sprite 72 hops, 8.0 -> 1.6. Looked at at 1920x1080: sharp, no gaps. The game's log is the same with Soft and Original.
+    SOM_GLIDE=0: 407 of 407 pictures as the author's, in fights 501 of 501 as before. --ahead-check: nothing. Page looked at. Real build: links.
+  STILL SO: the sword itself is at another angle in each pose, and there are only so many drawings (4 to 6 a way). That needs new drawings or a slower walk of the legs; ask her first.
+    Townspeople and enemies are as before; they could have the same.

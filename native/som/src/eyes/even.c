@@ -516,8 +516,100 @@ static GlideWay tremble_step(int number)
     return way;
 }
 
+/* ---- the stride ---- */
+
+static KEEP struct Stride {
+    GlideHead made, drawn;
+    Track track;                        /* of the head */
+    GlideHead now;
+} strides[HEROES];
+
+/* Whether a dot of a piece is one of his. */
+static bool has_dot(const Actor *a, int piece, int x, int y)
+{
+    enum { TILE = 8, PLANES_APART = 16 };
+    const u8 look = a->body_list_made[piece].look;
+    const int across = look & TURNED_ACROSS ? 2 * TILE - 1 - x : x, down = look & TURNED_DOWN ? 2 * TILE - 1 - y : y;
+    const u8 *tile = a->body_tiles[piece * 4 + down / TILE * 2 + across / TILE];
+    const int line = down % TILE * 2, bit = TILE - 1 - across % TILE;
+
+    return tile != NULL && ((tile[line] | tile[line + 1] | tile[line + PLANES_APART] | tile[line + PLANES_APART + 1]) >> bit & 1);
+}
+
+/* His head is the topmost lines of his picture, and stands where their middle is. */
+void even_pose_made(const Actor *a)
+{
+    enum { SIDE = 128, MIDDLE = SIDE / 2, PIECE = 16, HEAD_LINES = 10 };
+    int dots[SIDE] = { 0 }, places[SIDE] = { 0 }, top = SIDE, feet = 0, all = 0, sum = 0;
+    GlideHead *made;
+
+    if (!actor_is_hero(a) || !even_poses())
+        return;
+    made = &strides[actor_number(a)].made;
+    for (int i = 0; i < a->body_pieces && i < BODY_PIECES; i++)
+        for (int y = 0; y < PIECE; y++) {
+            const int line = a->body_list_made[i].y + y + MIDDLE;
+
+            if (line < 0 || line >= SIDE)
+                continue;
+            for (int x = 0; x < PIECE; x++)
+                if (has_dot(a, i, x, y)) {
+                    dots[line]++;
+                    places[line] += a->body_list_made[i].x + x;
+                    top = less(top, line);
+                    feet = line > feet ? line : feet;
+                }
+        }
+    *made = (GlideHead){ .there = feet > top + HEAD_LINES, .top = (s16)(top - MIDDLE), .feet = (s16)(feet - MIDDLE) };
+    if (!made->there)
+        return;
+    for (int line = top; line < top + HEAD_LINES; line++) {
+        all += dots[line];
+        sum += places[line];
+    }
+    made->pose = (GlideWay){ sum * GLIDE_PARTS / all, made->top * GLIDE_PARTS };
+}
+
+void even_pose_drawn(const Actor *a)
+{
+    if (actor_is_hero(a))
+        strides[actor_number(a)].drawn = strides[actor_number(a)].made;
+}
+
+/* Only while he stands or goes: a blow, a spell and a fall are seen as they are. */
+static bool strides_on(const Actor *a)
+{
+    enum { LAST_OF_GOING = 4 };         /* stands, walks, runs, stands with his weapon, creeps */
+
+    return actor_in_play(a) && a->deed == DEED_NONE && (a->effect == EFFECT_NONE || a->effect == EFFECT_NUMBER) && a->animation <= LAST_OF_GOING
+        && a->set_animation == 0 && a->condition == 0 && comfort_of(COMFORT_STEPS) == STEPS_SOFT;
+}
+
+static void step_stride(int number)
+{
+    enum { TURN = 5, FAR = 9 * GLIDE_PARTS };
+    const GlideWay none = { 0, 0 };
+    struct Stride *s = &strides[number];
+    GlideWay way;
+
+    if (!s->drawn.there || !strides_on(&g.actors[number])) {
+        track_forget(&s->track);
+        s->now.there = false;
+        return;
+    }
+    if (abs(s->drawn.pose.x - s->track.at[0].x) > FAR || abs(s->drawn.pose.y - s->track.at[0].y) > FAR)
+        track_forget(&s->track);
+    track_step(&s->track, s->drawn.pose, none, 1);
+    way = middle_of(&s->track, none, TURN);
+    s->now = s->drawn;
+    s->now.soft = (GlideWay){ s->drawn.pose.x + way.x, s->drawn.pose.y + way.y };
+}
+
+GlideHead even_head(int hero) { return strides[hero].now; }
+
 static void forget(void)
 {
+    memset(strides, 0, sizeof strides);
     memset(shown, 0, sizeof shown);
     memset(&as_layer, 0, sizeof as_layer);
     track_forget(&layer_track);
@@ -567,6 +659,8 @@ void even_step(void)
         people[i].aside.x += tremble.x;
         people[i].aside.y += tremble.y;
     }
+    for (int i = 0; i < HEROES; i++)
+        step_stride(i);
     for (int i = 0; i < LAYERS; i++)
         step_layer(i, somebody_slants() ? STAIRS_TURN : frames_of_ground());
     if (picture.second_alone) {         /* a boss, who stands on the ground. The layer goes the other way */

@@ -54,6 +54,7 @@ void SpritePutObjectBody(Actor *a)
 {
     if ((a->look_flags & OBJECT_BODY_FLICKERS) && (g.frame_counter & 1))
         return;
+    even_pose_drawn(a);
     SpritePutPiecesAtObject(a, a->body_list_made, a->body_pieces);
 }
 
