@@ -236,3 +236,52 @@ STEP 2d, SECOND PART, THE FLIGHT (the cannon, Flammie): Dec 30, put in, not yet 
 STEP 2d, SECOND PART, ON THE REAL PC: the cannon DONE Dec 30. She says: the cannon is amazing, everything looked great. Committed and pushed (engine e816cee, game e0c5967).
   FLAMMIE: from a save of the end of the game that she has (SecretOfMana_work/test-saves/16-flammie, not for GitHub). Block 34. Claude flew the whole way with it on the test
     machine: drum, his coming, take-off, turning, the view from above. Not yet seen by her.
+
+FLAMMIE ON THE REAL PC: DONE Dec 30. She says: everything was awesome. Committed and pushed.
+
+STEP 5, STILL SOFTENING: Dec 30, put in, not yet built or seen on the real PC
+  WHY IT WAS WEAKER IN CHRONO TRIGGER: the recipe is the same there (1 2 1 both ways, 40 %), but a pixel away means a pixel of the WINDOW, a fifth or a sixth of a dot. Albert Odyssey and
+    Mystic Quest soften a picture of 4 pixels a dot, a quarter of a dot, and enlarge it then. Chrono Trigger could get the same (nshvc_screen.soften_reach).
+  NOW: the reach is a quarter of a DOT, across and down each by its own (on her 1080p window 1.41 and 1.21 pixels), whatever the window (engine: soften.frag, P_SOFTEN).
+    Comfort page, sixth row: Still softening, Medium 40 % (usual) / Strong 65 % / Off / Light 25 %. The rows of the page stand closer (16 lines), else it was too high.
+    HOW MUCH, eyes/still.c: what is lacking to the softness that motion makes by itself at 240 pictures. Walking here is 2 dots a step, which smears half a dot; Strong has as much when one
+      stands, Medium what 1.5 dots a step have. At most a sixth of the way in a step. In flight by the ground under the flight. The pause menu stays sharp; talk, status line, fights and
+      menus count as standing.
+  TESTED: the picture is the formula's to half a step of brightness. While one walks at full speed it is bit for bit the sharp one; when one stops it is there within 12 steps.
+    SOM_GLIDE=0: 407 of 407 on maps, 66 of 66 in flight as the author's. --ahead-check: nothing. Real build: links, no warnings.
+  The compiled shader is in rr_spv.h (Vulkan) alone: this engine builds for Linux only now, as in Chrono Trigger.
+
+NORTHTOWN (map 115, door 197): she saw a flash when she set out, and stutters.
+  THE FLASH: the two layers of the town go exactly together (24,000 pictures looked at), so no part of the ground goes its own way. The paving is the finest pattern so far, every dot
+    differs from the next: razor sharp when one stands, soft when one goes. That is what still softening is for. To be seen by her.
+  THE STUTTERS: not found on Claude's test machine. 2,800 steps through the town: not one jolt of the ground, townspeople even. A step takes 0.09 ms, a picture 0.03 ms, as in Potos.
+    So a log of her PC there is wanted: NSHVC_PACE_LOG (block 35).
+
+STEP 5 ON THE REAL PC, Dec 30, she tried Medium, Strong, Light and Off in Northtown (StillSoftening.mp4, 240 pictures a second): "the blur does mostly fix the harsh patterns", no stutter. But:
+  "it's off a bit no matter what setting", she sees the blur in motion here, and the characters "kinda snap back" when they stop. Not committed yet.
+  THE LOG (northtown-pace.txt): 99.3 % of the steps have their 4 pictures. The few long ones are at second 68 to 72, 100 ms each, and then 10 ms about once a second: likely the recorder.
+
+STEP 5b, put in Dec 30, not yet built or seen on the real PC
+  THE SNAP BACK, ours since the gentle camera: the leader stopped at once, the camera went on for 14 dots, so he slid back over the screen by 80 of its pixels, and the two behind him, who
+    are eased, by 5 dots only: they bunched up. With one hero one hardly sees it. NOW (even.c, frames_of_leader) he goes as they do, the middle of his last 8 places, and his legs go
+    on with him. In places with fights 4. He is shown up to 7 dots behind where he is while he walks (3 among enemies), and catches up when he stops. Not with the camera on Instant,
+    in events, blows, spells. The change of his speed on the screen from step to step: 2.0 dots -> 0.4 at the most. He slides 7 dots, and evenly.
+  OFF A BIT: a dot is 5.65 x 4.82 of the window's pixels. While the ground went by, the edges of its dots lay elsewhere between two pixels in every picture: a fine pattern changed by 1.4 of
+    255 levels from picture to picture, 2.6 in the worst rows, whatever the softening. Mystic Quest and Albert Odyssey go by whole pixels.
+    NOW (glide.c, THE WINDOW'S PIXELS) the ground stands on whole pixels of the window in every picture, and who stands on it goes with it. Who moves is where he is.
+    Measured on rendered pictures while walking: moved by 11 or 12 pixels a step, less than 0.2 % of the dots differ at all.
+  STILL SO: she walks 2 dots a step here, about twice what Mystic Quest has. That much motion makes a picture softer on any monitor that holds its pictures. Not to be mended in the game.
+  TESTED: SOM_GLIDE=0: 407 of 407, in fights 501 of 501 as before. --ahead-check: nothing. Real build: links, no warnings.
+  Chrono Trigger could get the whole pixels too.
+
+STEP 5 AND 5b ON THE REAL PC, Dec 30: "on the medium setting it looked great, you totally fixed the still soften. I don't feel any strain." She is sensitive to LED flicker, so the whole
+  pixels were what was missing. Medium stays the usual one.
+  BUT (Characterswalking.mp4): the characters look funny when they stop, as a double image, and a harsh snap back.
+
+STEP 5c, put in Dec 30, not yet built or seen on the real PC
+  WHY: (1) from 5b: the leader's legs went on until he was there, so he ran on the spot for a dozen steps. (2) In his stride he leans forward by about 3 dots; when he stood at last, his head
+    came back by that, softly (2e), while all else was at rest. In the original pose and place change at once, together.
+  NOW (even.c): who halts stands at once (has_halted; the two behind him when the leader stands too), while he is still shown going the last 7 dots; and his head goes from the stride to
+    where it is when he stands just as that way runs out (halts): it only ever goes forward. Among enemies the leader is now the middle of 6 places, not 4.
+  TESTED: 23 stops in Northtown, leader and followers: head came back by 2.5 to 3.6 dots each time -> 0.0, once 0.2.
+    SOM_GLIDE=0: 407 of 407, in fights 501 of 501. --ahead-check: nothing. Real build: links, no warnings.

@@ -3,7 +3,7 @@
 
 #include "system/language.h"
 
-enum { LINE = 16, ROW = 20, HINT_LINES = 2, LEFT = 24, BACK_WIDE = 72 };
+enum { LINE = 16, ROW = 16, HINT_LINES = 2, LEFT = 24, BACK_WIDE = 72 };
 enum { WIDE = SCREEN_ACROSS - 2 * LEFT, INSIDE = PAGE_HEAD + COMFORTS * ROW + 8 + HINT_LINES * LINE };
 enum { HIGH = (2 * WINDOW_CELL + INSIDE + 2 * WINDOW_CELL - 1) / (2 * WINDOW_CELL) * (2 * WINDOW_CELL), BACK_HIGH = LINE + 2 * WINDOW_CELL };
 
@@ -29,6 +29,8 @@ static const char *name_of(int row)
         return SAYS("SHAKING", "ゆれ", "Secousses", "Beben");
     case COMFORT_STEPS:
         return SAYS("STEPS", "あるきかた", "Pas", "Schritte");
+    case COMFORT_SOFTENING:
+        return SAYS("STILL SOFTENING", "せいしのやわらかさ", "Douceur à l'arrêt", "Weich im Stand");
     default:
         return "";
     }
@@ -49,6 +51,9 @@ static const char *choice_of(int row, int now)
              : now == SHAKING_OFF ? SAYS("OFF", "なし", "Non", "Aus") : SAYS("ORIGINAL", "オリジナル", "Original", "Original");
     case COMFORT_STEPS:
         return now == STEPS_SOFT ? SAYS("SOFT", "ソフト", "Doux", "Weich") : SAYS("ORIGINAL", "オリジナル", "Original", "Original");
+    case COMFORT_SOFTENING:
+        return now == SOFTENING_MEDIUM ? SAYS("MEDIUM", "ふつう", "Moyenne", "Mittel") : now == SOFTENING_STRONG ? SAYS("STRONG", "つよい", "Forte", "Stark")
+             : now == SOFTENING_OFF ? SAYS("OFF", "なし", "Non", "Aus") : SAYS("LIGHT", "よわい", "Légère", "Leicht");
     default:
         return "";
     }
@@ -72,6 +77,9 @@ static const char *hint_of(int row, int line)
     case COMFORT_STEPS:
         return line == 0 ? SAYS("A HERO'S HEAD RISES AND SINKS SOFTLY.", "あるくとき、あたまがゆっくりうごく", "La tête des héros monte et descend", "Die Köpfe der Helden heben und")
                          : SAYS("ORIGINAL: IT HOPS WITH EACH POSE.", "オリジナルはきゅうにうごく", "en douceur. Original : par bonds.", "senken sich weich. Original: ruckweise.");
+    case COMFORT_SOFTENING:
+        return line == 0 ? SAYS("A STILL PICTURE LOOKS AS A MOVING ONE:", "とまっても、うごくときとおなじみえかた", "À l'arrêt comme en marche :", "Im Stand wie in Bewegung:")
+                         : SAYS("NO FLASH WHEN YOU SET OUT OR STOP.", "うごきだしのちらつきをおさえる", "pas d'éclat au départ ni à l'arrêt.", "kein Aufblitzen beim Losgehen.");
     default:
         return "";
     }

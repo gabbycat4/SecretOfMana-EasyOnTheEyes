@@ -312,6 +312,23 @@ void soar_start(float between)
 }
 
 bool soar_on(void) { return on; }
+
+static double flat_scale(double line);
+
+float soar_speed(void)
+{
+    enum { LINE = 160, ASIDE = 64 };
+    const Sight *after = &seen[0], *before = &seen[1];
+    double scale, away;
+
+    if (after->arrives)
+        return before->arrives ? fabsf(after->climbed - before->climbed) : 0;
+    if (!before->there)
+        return 0;
+    scale = after->above ? fmax(after->value[SCALE], 0.25) / 128 : flat_scale(LINE);
+    away = hypot(way_round(after->value[PLACE_X] - before->value[PLACE_X], WORLD), way_round(after->value[PLACE_Y] - before->value[PLACE_Y], WORLD));
+    return (float)(away / scale + fabs(after->value[HEADING] - before->value[HEADING]) * 2 * M_PI / CIRCLE * ASIDE);
+}
 bool soar_arrives(void) { return now_seen.arrives; }
 int soar_climbed(void) { return (int)lrintf(now_seen.climbed); }
 

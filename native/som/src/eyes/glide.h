@@ -53,8 +53,13 @@ bool glide_wanted(void);
 bool glide_asks(void);
 void glide_step(const GlideStep *step);
 void glide_start(float between);
+/* THE WINDOW'S PIXELS. A dot is so many of them across and down, seldom a whole number. The ground stands on whole ones in every picture: else the edges
+   of its dots lie elsewhere between two pixels each time, and a fine pattern, as the paving of Northtown, shimmers while one walks. Who stands on
+   the ground goes with it; who moves is where he is. */
+void glide_pixels(float across, float down);
 void glide_forget(void);                /* another state has been put in place */
 
+float glide_speed(void);                /* how many dots the ground has gone in the last step, 0 where nothing glides */
 bool glide_on(void);                    /* this picture glides */
 GlideWay glide_layer(int layer);        /* to be added to the layer's scroll */
 GlideHead glide_head(int hero);         /* soft: how far his head is to be drawn aside, his feet not at all; not there: nothing of that */

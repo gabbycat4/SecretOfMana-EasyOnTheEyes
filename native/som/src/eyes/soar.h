@@ -39,6 +39,7 @@ void soar_arrival(int climbed, int angle, float size, int down, int middle);
 void soar_tell(bool flies, bool arrives);           /* a step has come: it is a flight that can be seen, or Flammie's coming, or neither */
 void soar_start(float between);
 bool soar_on(void);
+float soar_speed(void);                             /* how many dots of the screen the ground under it has gone in the last step, in the lower middle */
 int soar_horizon(void);                             /* the last line of the hills; from above the one over the picture */
 void soar_ground(int first, int lines, int round);  /* the ground's rows, from this line on; it comes round after so many dots */
 void soar_haze(int lines);                          /* and the haze over it, down to this line */

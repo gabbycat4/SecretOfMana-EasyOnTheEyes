@@ -20,6 +20,7 @@
 
 enum { KEPT = 32, PEOPLE_MOST = 16, STAIRS_TURN = 8, PEOPLE_FRAMES = 12, JUMP = 16 * GLIDE_PARTS };
 enum { PEOPLE_BEHIND = 7 * GLIDE_PARTS / 2 };           /* the most that somebody is shown behind his place */
+static int camera_turn(void);
 enum { WHOLE = 16, LESS = 2 };          /* frames are counted in 16ths. Fewer come so slowly that nobody sees the way being made good */
 
 /* The places of one of them. */
@@ -200,10 +201,24 @@ static bool somebody_slants(void)
     return false;
 }
 
+/*
+ * The camera sets out and stops softly, and the two who follow go on for STAIRS_TURN frames. A leader who stood still at once slid back over the
+ * screen meanwhile, 14 dots in a quarter of a second, and the two came up to him. So he goes as they do. In a place with fights he is shown
+ * nearer to where he is.
+ */
+static int frames_of_leader(const Actor *a)
+{
+    enum { AMONG_ENEMIES = 6 };
+
+    if (camera_turn() == 0 || g.event_state != EVENT_NONE || a->deed != DEED_NONE || a->effect != EFFECT_NONE || a->walking)
+        return frames_of_ground();
+    return on_stairs(a) || !g.map_has_fights ? STAIRS_TURN : AMONG_ENEMIES;
+}
+
 static int frames_of_hero(const Actor *a)
 {
     if (is_led(a))
-        return frames_of_ground();
+        return frames_of_leader(a);
     return a->deed != DEED_NONE || a->effect != EFFECT_NONE || a->walking ? frames_of_ground() : STAIRS_TURN;
 }
 
@@ -563,6 +578,7 @@ static KEEP struct Stride {
     GlideHead made, drawn;
     Track track;                        /* of the head */
     GlideHead now;
+    float lacks;                        /* how far he was from his place in the last step */
 } strides[HEROES];
 
 /* Whether a dot of a piece is one of his. */
@@ -626,18 +642,46 @@ static bool strides_on(const Actor *a)
         && a->set_animation == 0 && a->condition == 0 && comfort_of(COMFORT_STEPS) == STEPS_SOFT;
 }
 
+static bool has_halted(const Actor *a);
+
+/* His head goes from the stride he has halted in to where it is when he stands just as his last piece of the way runs out: so it only ever goes
+   forward. False when there is nothing left to go. */
+static bool halts(struct Stride *s, float lacks)
+{
+    const GlideWay none = { 0, 0 };
+    const float part = s->lacks > 0 ? fminf(lacks / s->lacks, 1) : 0;
+    GlideWay soft = s->drawn.pose;
+
+    if (s->lacks <= 0 || !s->now.there)
+        return false;
+    soft.x += (s32)lrintf((float)(s->now.soft.x - soft.x) * part);
+    soft.y += (s32)lrintf((float)(s->now.soft.y - soft.y) * part);
+    track_forget(&s->track);            /* if he sets out again, it is from there */
+    track_step(&s->track, soft, none, 1);
+    s->now = s->drawn;
+    s->now.soft = soft;
+    return true;
+}
+
 static void step_stride(int number)
 {
     enum { TURN = 5, FAR = 9 * GLIDE_PARTS };
     const GlideWay none = { 0, 0 };
     struct Stride *s = &strides[number];
+    const float lacks = hypotf((float)people[number].aside.x, (float)people[number].aside.y);
     GlideWay way;
+    bool done;
 
     if (!s->drawn.there || !strides_on(&g.actors[number])) {
         track_forget(&s->track);
         s->now.there = false;
+        s->lacks = lacks;
         return;
     }
+    done = has_halted(&g.actors[number]) && halts(s, lacks);
+    s->lacks = lacks;
+    if (done)
+        return;
     if (abs(s->drawn.pose.x - s->track.at[0].x) > FAR || abs(s->drawn.pose.y - s->track.at[0].y) > FAR)
         track_forget(&s->track);
     track_step(&s->track, s->drawn.pose, none, 1);
@@ -743,6 +787,16 @@ GlideWay even_layer(int layer)
 
 bool even_poses(void) { return glide_wanted() && !game_in_net(); }
 
+static bool stands_now(const Actor *a) { return a->speed_x == 0 && a->speed_y == 0; }
+
+/* He has stopped, and not only for a moment, as the two do again and again behind a leader who goes on. Then he stands at once, while he is still shown
+   going the last dots. In his stride he leans forward: if his legs went on until he is there, he would run on the spot, and his head would come back
+   when all else is at rest. So it gives way within that last piece of the way. */
+static bool has_halted(const Actor *a)
+{
+    return stands_now(a) && (is_led(a) || g.led_hero == NULL || stands_now(g.led_hero));
+}
+
 /* By the way he has gone in the last frames. One who runs already goes on until he is clearly slower. */
 Going even_going(const Actor *a, bool ran)
 {
@@ -750,7 +804,7 @@ Going even_going(const Actor *a, bool ran)
     const Track *t = &people[actor_number(a)];
     int across, down, speed;
 
-    if (!t->known || is_led(a))
+    if (!t->known || has_halted(a) || (is_led(a) && frames_of_leader(a) == frames_of_ground()))
         return GOING_BY_HIS_STEP;
     across = abs(short_way(t->at[STAIRS_TURN].x - t->at[0].x, g.map_wrap_width * GLIDE_PARTS)) / STAIRS_TURN;
     down = abs(short_way(t->at[STAIRS_TURN].y - t->at[0].y, g.map_wrap_height * GLIDE_PARTS)) / STAIRS_TURN;

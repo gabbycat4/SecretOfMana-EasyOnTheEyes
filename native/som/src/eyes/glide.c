@@ -1,6 +1,7 @@
 /* glide.c: the picture between two steps of the game (glide.h). */
 #include "eyes/glide.h"
 
+#include <math.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -109,40 +110,93 @@ void glide_start(float between)
         back = between <= 0 ? GLIDE_PARTS : between >= 1 ? 0 : (s32)((1 - between) * GLIDE_PARTS + 0.5f);
 }
 
+float glide_speed(void)
+{
+    const GlideStep *last = step_ago(0);
+    GlideWay way;
+
+    if (known < 2 || !of_one_place(last, step_ago(1)) || !layer_goes(last->ground))
+        return 0;
+    way = layer_way(last->ground);
+    return hypotf((float)way.x, (float)way.y) / GLIDE_PARTS;
+}
+
 bool glide_on(void) { return on; }
+
+/* ---- on whole pixels of the window ---- */
+
+static float pixels_across = 1, pixels_down = 1;        /* of the window for a dot */
+
+void glide_pixels(float across, float down)
+{
+    pixels_across = across > 0 ? across : 1;
+    pixels_down = down > 0 ? down : 1;
+}
+
+static s32 to_pixel(s32 at, float pixels) { return (s32)lroundf(roundf((float)at * pixels / GLIDE_PARTS) * GLIDE_PARTS / pixels); }
+
+/* Where a layer is between the two steps. */
+static GlideWay layer_between(int layer)
+{
+    const GlideStep *last = step_ago(0);
+    GlideWay at = last->layer[layer];
+
+    if (back != 0 && layer_goes(layer)) {
+        const GlideWay way = layer_way(layer);
+
+        at.x += part_of(way.x);
+        at.y += part_of(way.y);
+    }
+    return at;
+}
+
+static GlideWay on_pixels(GlideWay at) { return (GlideWay){ to_pixel(at.x, pixels_across), to_pixel(at.y, pixels_down) }; }
 
 GlideWay glide_layer(int layer)
 {
-    GlideWay way, even;
+    const GlideStep *last = step_ago(0);
+    GlideWay at;
 
     if (!on)
         return (GlideWay){ 0, 0 };
-    even = step_ago(0)->layer_even[layer];
-    if (back == 0 || !layer_goes(layer))
-        return even;
-    way = layer_way(layer);
-    return (GlideWay){ even.x + part_of(way.x), even.y + part_of(way.y) };
+    at = on_pixels(layer_between(layer));
+    return (GlideWay){ at.x - last->layer[layer].x + last->layer_even[layer].x, at.y - last->layer[layer].y + last->layer_even[layer].y };
 }
+
+/* By how much the ground is drawn aside for the pixels' sake: who stands on it goes with it. */
+static GlideWay ground_aside(void)
+{
+    const GlideWay at = layer_between(step_ago(0)->ground), drawn = on_pixels(at);
+
+    return (GlideWay){ at.x - drawn.x, at.y - drawn.y };
+}
+
+static bool is_near(s32 one, s32 other) { return abs(one - other) <= 2; }
 
 GlideWay glide_figure(int figure)
 {
     const GlideStep *last = step_ago(0), *before = step_ago(1);
-    GlideWay under, way, even;
+    GlideWay under = { 0, 0 }, way, even;
 
     if (!on)
         return (GlideWay){ 0, 0 };
     even = last->figure_even[figure];
-    if (back == 0)
-        return even;
-    under = layer_way(last->ground);
+    if (known > 1 && of_one_place(last, before) && layer_goes(last->ground))
+        under = layer_way(last->ground);
     way = figure >= FIGURES_WANDERING ? (GlideWay){ 0, 0 } : (GlideWay){ -under.x, -under.y };
-    if (figure != 0 && last->there[figure] && before->there[figure]) {
+    if (known > 1 && figure != 0 && last->there[figure] && before->there[figure]) {
         const GlideWay own = { before->figure[figure].x - last->figure[figure].x, before->figure[figure].y - last->figure[figure].y };
 
         if (!is_further((GlideWay){ own.x - way.x, own.y - way.y }, figure >= FIGURES_RING ? RING_JUMP_DOTS : JUMP_DOTS))
             way = own;
     }
-    return (GlideWay){ even.x + part_of(way.x), even.y + part_of(way.y) };
+    if (is_near(way.x, -under.x) && is_near(way.y, -under.y)) {
+        const GlideWay aside = ground_aside();
+
+        even.x += aside.x;
+        even.y += aside.y;
+    }
+    return back == 0 ? even : (GlideWay){ even.x + part_of(way.x), even.y + part_of(way.y) };
 }
 
 GlideHead glide_head(int hero)

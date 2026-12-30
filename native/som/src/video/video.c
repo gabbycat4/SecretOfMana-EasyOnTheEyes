@@ -5,7 +5,9 @@
 #include "eyes/even.h"
 #include "eyes/glide.h"
 #include "eyes/soar.h"
+#include "eyes/still.h"
 
+#include <math.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -1363,6 +1365,25 @@ static nshvc_limits limits_now(void)
     return limits;
 }
 
+/* How large a dot is in the window, as the engine shows it (rr_view). */
+static void tell_pixels(const nshvc_screen *shown)
+{
+    const nshvc_display window = nshvc_display_info();
+    float wide = (float)window.width, high = (float)window.height;
+
+    if (window.width <= 0 || window.height <= 0)
+        return;
+    if (shown->aspect > 0) {
+        const float down = floorf(wide / shown->aspect + 0.5f);
+
+        if (down > high)
+            wide = floorf(high * shown->aspect + 0.5f);
+        else
+            high = down;
+    }
+    glide_pixels(wide / (float)shown->width, high / (float)shown->height);
+}
+
 void video_draw(float between)
 {
     const ScreenForm *form = &screen_forms[screen];
@@ -1379,8 +1400,12 @@ void video_draw(float between)
     lay_frame();
     if (glide_asks())
         tell_step();
+    tell_pixels(&shown);
     glide_start(between);
     soar_start(between);
+    still_start(between);
+    shown.soften = still_softening();
+    shown.soften_reach = STILL_REACH;
     shown.at_window = glide_on() || soar_on() || soar_arrives();
     limits = limits_now();
     shown.origin_x = view.x;
