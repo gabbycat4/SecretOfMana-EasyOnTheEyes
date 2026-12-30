@@ -232,3 +232,7 @@ STEP 2d, SECOND PART, THE FLIGHT (the cannon, Flammie): Dec 30, put in, not yet 
     program. Fetching each level on its own takes them away. Not a fault of the game. If she ever sees such streaks on her card, tell Claude.
   STILL SO: in Gentle the ground is up to 25 dots behind where the flight is at full speed, so a landing is a little ahead of what one sees. The globe and the flat map of the world (Start in
     flight) and maps that turn (three bosses) still go by whole dots. A steered Flammie on her PC: not before the story gives him to her.
+
+STEP 2d, SECOND PART, ON THE REAL PC: the cannon DONE Dec 30. She says: the cannon is amazing, everything looked great. Committed and pushed (engine e816cee, game e0c5967).
+  FLAMMIE: from a save of the end of the game that she has (SecretOfMana_work/test-saves/16-flammie, not for GitHub). Block 34. Claude flew the whole way with it on the test
+    machine: drum, his coming, take-off, turning, the view from above. Not yet seen by her.
