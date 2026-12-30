@@ -9,3 +9,21 @@ references/
 *.smc
 *.SFC
 *.SMC
+
+# Easy on the Eyes: never on GitHub: saves, states, the game's data, finished programs, logs, dumps
+*.sav
+*.quick
+*.state
+*.srm
+game.dat
+*.AppImage
+*.AppImage.sha256
+*.appimage
+*.log
+*.ppm
+*.dmp
+pace*.txt
+*.mp4
+*.mkv
+*.zip
+*.tar.gz

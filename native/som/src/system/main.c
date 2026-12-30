@@ -162,13 +162,13 @@ int main(int argc, char **argv)
 {
     static const nshvc_game game = {
         .title = "Secret of Mana",
-        .id = "secret-of-mana",
+        .id = "secret-of-mana-eote",    /* where the saved games are: a folder of our own */
         .update_hz = 60,
         .init = init,
         .update = update,
         .draw = draw,
         .music = { .hz = SOUND_TICKS_A_SECOND, .tick = sound_tick, .queue_bytes = SOUND_QUEUE_BYTES },
-        .save_in_game_folder = 1,
+        .save_in_game_folder = 0,
         .run_ahead = RUN_AHEAD,
         .ahead = ahead
     };
