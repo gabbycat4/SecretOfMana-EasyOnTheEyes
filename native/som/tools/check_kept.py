@@ -44,7 +44,7 @@ NOT_KEPT = [
     ('video/jpeg.c', None, 'drawing: a table worked out once'),
     ('video/video.c', {'frame'}, 'worked out anew for each picture'),
     ('net/', None, "the network game's own: what it keeps lies around the game's state, not in it"),
-    ('video/video.c', {'quiet', 'shown'}, 'what the engine has been told'),
+    ('video/video.c', {'quiet', 'shown', 'draw_glow.lighter'}, 'what the engine has been told'),
     ('audio/sound.c', {'held', 'turn_links_in.d'}, "the real update's alone"),
     ('engine/views.c', {'offset', 'in_place'}, "this machine's picture, made anew for each"),
     # large, and filled anew in each call before it is read

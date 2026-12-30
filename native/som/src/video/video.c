@@ -469,6 +469,7 @@ void video_screen(Screen s)
     if ((unsigned)s >= SCREENS)
         stop("there is no screen %d", (int)s);
     screen = s;
+    picture.glow = 0;
     picture.mode = screen_forms[s].mode;
     picture.text_in_front = screen_forms[s].text_in_front;
     picture.small_sprite = screen_forms[s].small_sprite;
@@ -805,7 +806,24 @@ static int scroll_y_in_step(int layer, int y)
 static int dots_of(s32 parts) { return parts >> 8; }
 static int parts_of(s32 parts) { return parts & 0xFF; }
 
-static GlideWay layer_glides(int layer) { return layer < GLIDE_LAYERS ? glide_layer(layer) : (GlideWay){ 0, 0 }; }
+/* On a map that does not glide, a turned one, everything sways by whole dots, for its ground can stand nowhere else. */
+static GlideWay sways_whole(void)
+{
+    enum { HALF = GLIDE_PARTS / 2 };
+
+    if (!frame.on_map || glide_on())
+        return (GlideWay){ 0, 0 };
+    return (GlideWay){ dots_of(picture.sway.x + HALF) * GLIDE_PARTS, dots_of(picture.sway.y + HALF) * GLIDE_PARTS };
+}
+
+static GlideWay layer_glides(int layer)
+{
+    if (layer >= GLIDE_LAYERS)
+        return (GlideWay){ 0, 0 };
+    if (!glide_on() && (layer == 0 || picture.second_sways))
+        return sways_whole();
+    return glide_layer(layer);
+}
 
 static int engine_scroll_x(int layer, int x) { return scroll_x_in_step(layer, x) + dots_of(layer_glides(layer).x); }
 static int engine_scroll_y(int layer, int y) { return scroll_y_in_step(layer, y) + dots_of(layer_glides(layer).y); }
@@ -825,6 +843,12 @@ static void find_layer(GlideStep *step, int layer)
         round_y = picture.stands[layer].round_y;
     }
     step->layer_even[layer] = even_layer(layer);
+    if (layer == 0 || picture.second_sways) {
+        step->layer_even[layer].x += picture.sway.x;
+        step->layer_even[layer].y += picture.sway.y;
+    }
+    x -= picture.shaken[layer].x;           /* so that it is there at once, as in the original, and not on the way for a whole step */
+    y -= picture.shaken[layer].y;
     step->layer[layer] = (GlideWay){ x * GLIDE_PARTS + step->layer_even[layer].x, y * GLIDE_PARTS + step->layer_even[layer].y };
     step->round[layer] = (GlideWay){ round_x * GLIDE_PARTS, round_y * GLIDE_PARTS };
 }
@@ -870,7 +894,15 @@ static void tell_step(void)
     glide_step(&step);
 }
 
-static GlideWay sprite_glides(const Sprite *s) { return s->apart && s->figure == 0 ? (GlideWay){ 0, 0 } : glide_figure(s->figure); }
+static GlideWay sprite_glides(const Sprite *s)
+{
+    if (!glide_on()) {
+        const GlideWay ground = s->apart ? (GlideWay){ 0, 0 } : sways_whole();
+
+        return (GlideWay){ -ground.x, -ground.y };
+    }
+    return s->apart && s->figure == 0 ? (GlideWay){ 0, 0 } : glide_figure(s->figure);
+}
 
 static nshvc_map map_of(int layer, TileMap map)
 {
@@ -920,7 +952,7 @@ static void draw_ground(const ScreenForm *form)
     nshvc_mode7 ground = {
         .a = picture.ground.a, .b = picture.ground.b, .c = picture.ground.c, .d = picture.ground.d,
         .centre_x = picture.ground.centre_x, .centre_y = picture.ground.centre_y,
-        .scroll_x = picture.ground.x, .scroll_y = picture.ground.y - frame.above,
+        .scroll_x = picture.ground.x + dots_of(sways_whole().x), .scroll_y = picture.ground.y - frame.above + dots_of(sways_whole().y),
         .outside = picture.ground.outside,
         .flip_x = picture.ground.flip_x, .flip_y = picture.ground.flip_y
     };
@@ -986,6 +1018,27 @@ static void draw_sprites(const ScreenForm *form)
         write_greys();
     nshvc_sprites_set(list, (u32)count, 0);
     nshvc_sprites_show((picture.main & SHOW_SPRITES) != 0, (picture.sub & SHOW_SPRITES) != 0);
+}
+
+/* The layers' colours lighter than they are, or as they are again. What is behind all layers is left as it is. */
+static void draw_glow(void)
+{
+    enum { PART = 31, PARTS = 3, BITS = 5, LAYER_COLOURS = COLOURS / 2 };
+    static bool lighter;
+    u16 colours[LAYER_COLOURS];
+
+    if (picture.glow == 0 && !lighter)
+        return;
+    lighter = picture.glow != 0;
+    for (int i = 0; i < LAYER_COLOURS; i++) {
+        colours[i] = 0;
+        for (int part = 0; part < PARTS; part++) {
+            const int light = colours_given[i] >> part * BITS & PART;
+
+            colours[i] |= (u16)((light + ((PART - light) * picture.glow + 128) / 256) << part * BITS);
+        }
+    }
+    nshvc_palette_write(1, LAYER_COLOURS - 1, &colours[1]);
 }
 
 static u8 window_use(const WindowUse *use)
@@ -1225,6 +1278,7 @@ void video_draw(float between)
     nshvc_screen_set(&shown);
     nshvc_limits_set(&limits);
     nshvc_mode_set(picture.mode, picture.text_in_front, 0);
+    draw_glow();
     draw_layers(form);
     draw_ground(form);
     draw_sprites(form);

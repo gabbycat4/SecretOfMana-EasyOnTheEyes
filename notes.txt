@@ -121,3 +121,36 @@ STEP 3b, EVEN DIAGONALS: Dec 30, put in, not yet built or seen on the real PC
     SOM_GLIDE=0: 407 of 407 pictures as the author's. --ahead-check: the same with and without.
   SEEN ON THE WAY, not new: with the step run ahead the first step after pressing a direction is two at once, and on letting go there is sometimes one step back (a wrong guess taken
     back, 1/60 s). It has been so since 2a and is the author's way. If she ever says "it twitches when I let go", look here.
+
+STEP 3b ON THE REAL PC: DONE Dec 30. She says: it ran great.
+
+STEP 4, CALM FLASHES: Dec 30, put in, not yet built or seen on the real PC
+  Comfort page, third row: Flashes, Calm (usual) / Original. She asked for only two: the white flashing, and the red and white bursts of beaten bosses. Left alone on purpose: the
+    flash of whoever is hit, spells, shimmering things, the marks on the world map, all shaking.
+  THE WHITE FLASHING (engine/screen_fades.c, SCREEN_FLICKERS): the ground white in every other step, 30 times a second. 22 of the game's events start it, and scripts of some people.
+    Calm: the ground gets a third of the way lighter in 2/3 s and goes back in 1.3 s (eyes/calm.c; the layers' colours, video.c draw_glow; people keep their colours).
+    A short one gets lighter by a sixth. What waits for the flicker waits as long as before.
+  A BEATEN BOSS (actor/actor_defeat.c, enemy_burst.c): his colours went round in every step: they stand still. The blasts on him, white and red: half the way nearer to one orange.
+    The dots he bursts into changed between red and white in every step: each keeps one softer colour.
+  TESTED: flicker started by hand in a house: 244 jumps of the whole picture (up to 227 of 255) -> none, and the game's own log the same line for line, so nothing in the story moves.
+    Bosses put into their rooms by the test tool and beaten; four compared with Original. One that does not shake (map 489): 7,591 dots that go to another colour and
+    straight back -> 3. The others still shake, as asked.
+    With SOM_GLIDE=0: 407 of 407 pictures as the author's, and 397 of 397 of the flicker. --ahead-check: nothing. Page looked at (English). Real build: links.
+    NOT tested: every one of the 22 events in its own place; the bosses of the test do not have the story around them.
+  FOUND, not changed: when a boss is beaten the event 7F8 lets the WHOLE picture go slowly to full white (about 2.5 s), stay white for almost 4 s, and come back as slowly. Even, no
+    flashing, but very bright on a big screen. Ask her; it could stop at a soft grey instead.
+
+STEP 4 ON THE REAL PC: Dec 30. She beat the first boss. She says: the flash part works good. The slow full white after a boss may stay as it is (her monitors are dim).
+
+STEP 4b, GENTLE SHAKING: Dec 30, put in, not yet built or seen on the real PC
+  Her video (Projects/Earthquakebeforefirstboss.mp4, 240 pictures a second): the earthquake before the first boss is "a crazy blur, not really a shake". Seconds 9 to 18.
+  MEASURED in it: the ground goes up and back 30 times a second, the people on it stand still. In the original it jumps 2 dots (11 pixels) in every other step. PART OF IT WAS OURS:
+    since 2a the ground glided over those jumps, so each was four small ones: a smear.
+  Comfort page, fourth row: Shaking, Gentle (usual) / Off / Original.
+    Gentle (eyes/sway.c): the ground and everybody on it sway TOGETHER, 5 times a second, a dot and a half to each side; softly in and out, half as strong after a second or two.
+    Original: jumps at once again, not glided over (video.c, Picture.shaken). How long it shakes, and what waits for it, is the same with all three.
+    For all shaking: earthquakes, beaten bosses, spells. Talk and status line stand still. Not in a network game, not with SOM_GLIDE=0.
+  TESTED (four pictures a step, with and without the step run ahead): biggest move from one picture to the next 0.19 dot; people against the ground: 0.0. The game's log is the same.
+    The event of her video (10C), started in the inn: dots that go to another colour and straight back 467,278 -> 10,928. The boss of map 495, beaten: 2,172,615 -> 15,852.
+    Maps whose ground can turn (253, 488, 489) stand on whole dots, so there it sways by whole dots, ground and heroes alike; on 253 the original's shaking cannot be seen, nor can ours.
+    SOM_GLIDE=0: 407 of 407 and, for an earthquake, 262 of 262 pictures as the author's. --ahead-check: nothing. Page looked at. Real build: links.

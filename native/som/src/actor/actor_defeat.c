@@ -9,6 +9,7 @@
 #include "actor/color_sets.h"
 #include "actor/enemy_script.h"
 #include "engine/events.h"
+#include "eyes/calm.h"
 #include "menu/actor_death.h"
 
 enum { ORDER_STOP_SHAKING = 0x8A, ORDER_SHAKE = 0x8B };
@@ -60,6 +61,25 @@ bool EnemyDefeatBegin(Actor *a)
     return false;
 }
 
+/* Easy on the Eyes: the blasts' colours, from white to dark red, half the way nearer to one orange (eyes/calm.h). They are taken anew each time. */
+void EnemyBlastsCalm(void)
+{
+    enum { PART = 31, PARTS = 3, BITS = 5 };
+    static const u8 orange[PARTS] = { 27, 17, 9 };
+    u16 *set = EffectColourSet(BLAST_SET);
+
+    if (!calm_flashes() || g.colour_row_palettes[BLAST_SET] != BLAST_COLOURS)
+        return;
+    EffectColorsCopy(BLAST_COLOURS, BLAST_SET);
+    for (int i = 1; i < SET_COLOURS; i++) {
+        u16 colour = 0;
+
+        for (int part = 0; part < PARTS; part++)
+            colour |= (u16)(((set[i] >> part * BITS & PART) + orange[part]) / 2 << part * BITS);
+        set[i] = colour;
+    }
+}
+
 /*
  * @routine C2:0C3C ActorMakeFlashNear
  * WHAT IT DOES: Makes a blast at a random place on the actor: up to 32 dots to either side and up to 64 dots above.
@@ -71,6 +91,7 @@ void ActorMakeFlashNear(Actor *a)
     int down = ActorRandom(64) - 64;
     Actor *flash = ActorMake(ActorFlashUpdate, (a->boss.look & LOOK_SCROLLS) | FLASH_LOOK);
 
+    EnemyBlastsCalm();
     /* Without a free actor the Japanese version wrote the place over the record of the object whose event was started last,
        which is none during this end. */
     if (flash == NULL)
@@ -95,6 +116,8 @@ void EnemyDefeatMakeFlash(Actor *a)
  */
 void ActorTurnRowColours(Actor *a)
 {
+    if (calm_flashes())
+        return;
     for (int i = 0; i < COUNT(a->boss.palettes) && a->boss.palettes[i] != 0; i++)
         EffectColoursTurn(a->boss.palettes[i], 2, SET_COLOURS - 1);
 }

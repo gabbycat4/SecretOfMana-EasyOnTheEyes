@@ -11,7 +11,7 @@ typedef struct SavedComfort { u32 version; u8 rows[ROWS_MOST]; } SavedComfort;
 _Static_assert((int)COMFORTS <= (int)ROWS_MOST, "each has its byte");
 
 static const char FILE_NAME[] = "eyes.sav";
-static const u8 choices[COMFORTS] = { [COMFORT_CAMERA] = 3, [COMFORT_SLANTS] = 2 };
+static const u8 choices[COMFORTS] = { [COMFORT_CAMERA] = 3, [COMFORT_SLANTS] = 2, [COMFORT_FLASHES] = 2, [COMFORT_SHAKING] = 3 };
 static SavedComfort chosen = { .version = FILE_VERSION };
 
 void comfort_open(void)

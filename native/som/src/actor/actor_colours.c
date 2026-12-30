@@ -3,6 +3,7 @@
 
 #include "actor/color_sets.h"
 #include "data/data.h"
+#include "eyes/calm.h"
 #include "sprite/script_run.h"
 
 enum {
@@ -48,8 +49,11 @@ static void recolour(int set, u8 number)
  */
 static void turn(const Actor *a, u8 run)
 {
+    enum { BURST_SET = 15, BURST_RUN = 0xEF };
+
     for (int i = 0; set_at(a, i) != 0; i++) {
-        EffectColoursTurn(set_at(a, i), run >> 4, run & 15);
+        if (!(set_at(a, i) == BURST_SET && run == BURST_RUN && calm_flashes()))     /* of a burst (enemy_burst.c), not of what else shimmers */
+            EffectColoursTurn(set_at(a, i), run >> 4, run & 15);
         walk_on_mark_low((u32)set_at(a, i) << 5);               /* a walking script can test what this leaves */
     }
 }

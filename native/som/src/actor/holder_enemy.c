@@ -252,6 +252,7 @@ bool EnemyHolderDeathBurst(Actor *a)
     a->boss.frames = 0;
     ActorAskForMessage(ORDER_STOP_SHAKING, 0);
     EffectColorsSet(BURST_COLOURS, BURST_SET);
+    EnemyBlastsCalm();
     return false;
 }
 

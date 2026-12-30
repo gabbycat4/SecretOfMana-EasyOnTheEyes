@@ -6,6 +6,7 @@
 #include "engine/map_view.h"
 #include "engine/object_tile_sending.h"
 #include "engine/screen_colours.h"
+#include "eyes/sway.h"
 #include "menu/text.h"
 #include "plus/plus.h"
 #include "plus/status_line.h"
@@ -81,20 +82,26 @@ static void show_boss_layer(void)
  */
 static void set_scroll(void)
 {
+    const bool sways = sway_wanted();
     int shake_x = 0;
     int shake_y = 0;
 
-    picture.scroll[0].x = (s16)(g.layer_1_shown_x ^ (g.map_shake_x & 2));
-    picture.scroll[0].y = (s16)(g.layer_1_shown_y ^ (g.map_shake_y & 2));
+    /* On the one turned map whose second layer stands still, the heroes stand on that: the original's shaking cannot be seen there. */
+    picture.sway = sways && (video_shows_map() || g.layer_2_scrolls != 0) ? sway_now() : (GlideWay){ 0, 0 };
+    picture.scroll[0].x = (s16)(g.layer_1_shown_x ^ (sways ? 0 : g.map_shake_x & 2));
+    picture.scroll[0].y = (s16)(g.layer_1_shown_y ^ (sways ? 0 : g.map_shake_y & 2));
     picture.ground.x = picture.scroll[0].x;
     picture.ground.y = picture.scroll[0].y;
 
-    if (g.layer_2_scrolls != 0) {
+    picture.second_sways = g.layer_2_scrolls != 0 || g.boss_in_play;
+    if (g.layer_2_scrolls != 0 && !sways) {
         shake_x = (g.map_shake_x & 4) >> 1;
         shake_y = (g.map_shake_y & 4) >> 1;
     }
     picture.scroll[1].x = (s16)(g.layer_2_shown_x ^ shake_x);
     picture.scroll[1].y = (u8)(g.layer_2_shown_y ^ shake_y);
+    picture.shaken[0] = (GlideWay){ picture.scroll[0].x - (s16)g.layer_1_shown_x, picture.scroll[0].y - (s16)g.layer_1_shown_y };
+    picture.shaken[1] = (GlideWay){ picture.scroll[1].x - (s16)g.layer_2_shown_x, picture.scroll[1].y - (u8)g.layer_2_shown_y };
 
     show_boss_layer();
     MapViewFollow();

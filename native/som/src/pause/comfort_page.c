@@ -23,6 +23,10 @@ static const char *name_of(int row)
         return SAYS("CAMERA", "カメラ", "Caméra", "Kamera");
     case COMFORT_SLANTS:
         return SAYS("DIAGONALS", "ななめ", "Diagonales", "Diagonalen");
+    case COMFORT_FLASHES:
+        return SAYS("FLASHES", "フラッシュ", "Éclairs", "Blitze");
+    case COMFORT_SHAKING:
+        return SAYS("SHAKING", "ゆれ", "Secousses", "Beben");
     default:
         return "";
     }
@@ -36,6 +40,11 @@ static const char *choice_of(int row, int now)
              : now == CAMERA_SOFT ? SAYS("SOFT", "とてもやさしい", "Très douce", "Sehr sanft") : SAYS("INSTANT", "すぐ", "Directe", "Sofort");
     case COMFORT_SLANTS:
         return now == SLANTS_EVEN ? SAYS("EVEN", "おなじはやさ", "Égales", "Gleichmäßig") : SAYS("ORIGINAL", "オリジナル", "Original", "Original");
+    case COMFORT_FLASHES:
+        return now == FLASHES_CALM ? SAYS("CALM", "おだやか", "Calmes", "Ruhig") : SAYS("ORIGINAL", "オリジナル", "Original", "Original");
+    case COMFORT_SHAKING:
+        return now == SHAKING_GENTLE ? SAYS("GENTLE", "やさしい", "Douces", "Sanft")
+             : now == SHAKING_OFF ? SAYS("OFF", "なし", "Non", "Aus") : SAYS("ORIGINAL", "オリジナル", "Original", "Original");
     default:
         return "";
     }
@@ -50,6 +59,12 @@ static const char *hint_of(int row, int line)
     case COMFORT_SLANTS:
         return line == 0 ? SAYS("EVEN: AS FAST AS STRAIGHT ON.", "まっすぐとおなじはやさ", "Égales : comme tout droit.", "So schnell wie geradeaus.")
                          : SAYS("ORIGINAL: NEARLY HALF AS FAST AGAIN.", "オリジナルはもっとはやい", "Original : presque moitié plus vite.", "Original: fast um die Hälfte schneller.");
+    case COMFORT_FLASHES:
+        return line == 0 ? SAYS("OF STORY SCENES AND OF BEATEN BOSSES.", "イベントとたおしたボス", "Des scènes et des boss vaincus.", "Von Szenen und besiegten Bossen.")
+                         : SAYS("OTHERS STAY AS THEY ARE.", "ほかはそのまま", "Les autres restent.", "Andere bleiben, wie sie sind.");
+    case COMFORT_SHAKING:
+        return line == 0 ? SAYS("OF EARTHQUAKES, BOSSES AND SPELLS.", "じしん、ボス、まほう", "Séismes, boss et sorts.", "Bei Erdbeben, Bossen und Zaubern.")
+                         : SAYS("ORIGINAL: 30 TIMES A SECOND.", "オリジナルは1びょうに30かい", "Original : 30 fois par seconde.", "Original: 30-mal in der Sekunde.");
     default:
         return "";
     }

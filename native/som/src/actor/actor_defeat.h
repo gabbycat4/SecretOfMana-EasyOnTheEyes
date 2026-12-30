@@ -14,6 +14,7 @@ bool EnemyDefeatVanishOwn(Actor *a);    /* the same with boss.vanish_routine bef
 void EnemyDefeatFlash(Actor *a);
 void EnemyDefeatMakeFlash(Actor *a);    /* one blast near it, with its colours in set 15 */
 void ActorMakeFlashNear(Actor *a);      /* the same without the colours */
+void EnemyBlastsCalm(void);             /* set 15, if it has the colours of the blasts, in softer ones if the player wants flashes calm (eyes/calm.h) */
 void EnemyBurstMake(Actor *a);          /* enemy_burst.c: the enemy's picture goes and the dots fly, sent by ActorSendBurst */
 
 /* Starts an event at the end of a fight, in both versions: the American one also marks the first player who leads a

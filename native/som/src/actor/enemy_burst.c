@@ -9,6 +9,7 @@
 #include "actor/boss_scripts.h"
 #include "actor/color_sets.h"
 #include "audio/orders.h"
+#include "eyes/calm.h"
 #include "menu/battle_messages.h"
 #include "sprite/script_run.h"
 
@@ -72,10 +73,10 @@ static void draw_dot(int x, int y, bool bright)
  */
 static void EnemyBurstStart(Actor *a)
 {
-    enum { BURST_SET = 15, SOUND_BURST = 0x15 };
+    enum { BURST_SET = 15, SOUND_BURST = 0x15, SOFT_RED = 14 << 10 | 14 << 5 | 29, SOFT_WHITE = 22 << 10 | 23 << 5 | 29 };
 
-    EffectColourSet(BURST_SET)[14] = 0x001F;
-    EffectColourSet(BURST_SET)[15] = 0x7FFF;
+    EffectColourSet(BURST_SET)[14] = calm_flashes() ? SOFT_RED : 0x001F;
+    EffectColourSet(BURST_SET)[15] = calm_flashes() ? SOFT_WHITE : 0x7FFF;
     a->colour_orders.order = 0xB4;
     a->colour_orders.number = 0xEF;
     a->boss.palettes[0] = BURST_SET;

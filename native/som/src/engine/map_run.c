@@ -23,6 +23,7 @@
 #include "engine/screen_colours.h"
 #include "engine/screen_fades.h"
 #include "engine/views.h"
+#include "eyes/sway.h"
 #include "input/controls.h"
 #include "mode7/flammie.h"
 #include "plus/companions.h"
@@ -95,6 +96,7 @@ static void shake_screen(void)
         shift = (u8)((order & BY_TWO ? 2 : 0) | (order & BY_FOUR ? 4 : 0));
     g.map_shake_x = order & DOWN_NOT_ACROSS ? 0 : shift;
     g.map_shake_y = order & DOWN_NOT_ACROSS ? shift : 0;
+    sway_step((order & (BY_TWO | BY_FOUR)) != 0, (order & DOWN_NOT_ACROSS) != 0);
 
     if (order & FRAMES_LEFT) {          /* else it goes on until something else ends it */
         g.screen_shake--;

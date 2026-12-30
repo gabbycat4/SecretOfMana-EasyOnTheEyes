@@ -2,6 +2,7 @@
 #include "engine/screen_fades.h"
 
 #include "engine/map_scroll.h"
+#include "eyes/calm.h"
 #include "system/state.h"
 #include "video/video.h"
 #include "video/view.h"
@@ -52,11 +53,11 @@ static void fade_step(void)
         g.screen_effects &= (u8)~SCREEN_FADES;
 }
 
-/* One frame of the flicker: whether the screen is white in it. */
+/* One frame of the flicker: whether the screen is white in it, or would be if flashes were not to be calm. */
 static bool flicker_step(void)
 {
     enum { WHITE = 0x7FFF };
-    bool over = false;
+    bool over = false, white;
 
     if (g.flicker_step != 0) {
         g.flicker_step--;
@@ -67,11 +68,12 @@ static bool flicker_step(void)
     }
     picture.clip = NOWHERE;
     picture.prevent = NOWHERE;
-    if (over || !(g.frame_counter & 1)) {
+    white = !over && (g.frame_counter & 1);
+    if (!white || calm_flashes()) {
         picture.add_sub_screen = true;
         video_sums(g.map_colour_sums);
         picture.fixed_colour = 0;
-        return false;
+        return white;
     }
     picture.add_sub_screen = false;
     video_sums(SHOW_1 | SHOW_2 | SHOW_3 | SHOW_4);
@@ -113,6 +115,7 @@ void ScreenEffectsStep(void)
 
     if (g.screen_effects & SCREEN_FADES)
         fade_step();
+    calm_step(g.screen_effects & SCREEN_FLICKERS);
     if ((g.screen_effects & SCREEN_FLICKERS) && !flicker_step())
         return;
     if (g.screen_effects & SCREEN_TO_HERO) {

@@ -12,6 +12,7 @@
 #ifndef SOM_VIDEO_H
 #define SOM_VIDEO_H
 
+#include "eyes/glide.h"
 #include "system/types.h"
 #include "video/view.h"
 
@@ -137,8 +138,12 @@ typedef struct Picture {
                                    down two bits of blue, three of green, three of red; 0 shows what lies behind. The flat map and
                                    the globe have it, the flight's ground and Flammie's picture have not */
     u8 brightness;              /* 0 to 15 */
+    u8 glow;                    /* the layers' colours are shown so many 256ths of the way lighter, towards white (eyes/calm.h) */
     u8 main, sub;               /* SHOW_ bits */
     struct { s16 x, y; } scroll[4];
+    GlideWay sway;              /* the ground is seen from so much aside, in 256ths of a dot, and everybody on it (eyes/sway.h) */
+    GlideWay shaken[2];         /* what of the scroll of the first two layers is the original's shaking: it is not to be glided over */
+    bool second_sways;          /* the second layer too: it is of the ground, or a boss */
     u8 mosaic, mosaic_layers;   /* size 1 to 16; SHOW_ bits */
     u8 small_sprite, large_sprite;      /* tiles across: 1, 2, 4 or 8 */
     struct { u8 left, right; } window[2];
