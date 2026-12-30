@@ -154,3 +154,23 @@ STEP 4b, GENTLE SHAKING: Dec 30, put in, not yet built or seen on the real PC
     The event of her video (10C), started in the inn: dots that go to another colour and straight back 467,278 -> 10,928. The boss of map 495, beaten: 2,172,615 -> 15,852.
     Maps whose ground can turn (253, 488, 489) stand on whole dots, so there it sways by whole dots, ground and heroes alike; on 253 the original's shaking cannot be seen, nor can ours.
     SOM_GLIDE=0: 407 of 407 and, for an earthquake, 262 of 262 pictures as the author's. --ahead-check: nothing. Page looked at. Real build: links.
+
+STEP 4b ON THE REAL PC: DONE Dec 30. She says: the settings were perfect, it looked perfect. (Shaking: Gentle.)
+
+STEP 2c, ENEMIES, BOSSES, WEAPONS, NUMBERS: Dec 30, put in, not yet built or seen on the real PC
+  Drawing only: walls, blows and hits go by the game's own places as before. No new row on the Comfort page.
+  BOSSES (src/actor): they go along circles and waves that the game rounds to whole dots, a dot more in one step and a dot less in the next. Shown at their true place in parts of a
+    dot, and at the weighted middle of the last 5 places (7 for one who has his turn every other step): 2 steps late, 1/30 s (3 steps for those).
+    A big one drawn as a layer of the screen has a track of his own (even.c, AsLayer): he is placed before he moves, his sprites after that.
+    MENDED, OURS since 2a: such a layer jumps 16 dots when his picture changes (wings, limbs). That was glided over like a movement; now it is a clean cut (Picture.shaken).
+  NUMBERS over heads: weighted middle of 5 places; the outer digits are figures of their own, for they swing lower than the middle one (glide.h, FIGURE_FIRST_DIGIT).
+  THROWN AND SHOT THINGS, shots of spells: weighted middle of the last 3 places, 1 step late only.
+  WHO IS STRUCK trembles: a dot every other step, 30 times a second, like the earthquake. Now he sways softly, 6 times a second, 3/4 dot. It goes with the row Shaking (Gentle/Off/Original).
+  Small enemies were even already since 2b.
+  MEASURED (step2c/uj.py, lay.py; unevenness is the usual change of speed from one step to the next, in dots; run ahead on, 4 pictures a step):
+    75 rooms with 39 kinds of enemies, all weapons; 18 rooms with bosses, 4 with bosses that are layers. Before -> after:
+    bosses across 2.78 -> 0.55, down 2.98 -> 1.11, their steps that stop or turn 8,116 -> 289. Bosses that are layers 5.9 -> 0.15, 0.80 -> 0.05, 6.7 -> 0.11, 2.7 -> 0.58.
+    numbers 2.4 -> 0.6. Shadows of enemies (the trembling) 0.88 -> 0.52.
+    Nobody who stands slides: 296,000 looks. The four pictures of a step go alike: 0 uneven of 59,700.
+    SOM_GLIDE=0: 407 of 407 pictures as the author's; in fights 301 of 301 as before this step (5 of them differ from the author's by the ledge mended in 2b). --ahead-check: nothing.
+  NOT tested: shots of spells only few; pieces inside the picture of a spell still go by whole dots.

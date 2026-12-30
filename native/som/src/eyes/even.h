@@ -15,6 +15,10 @@
  * has not been, and it comes to rest exactly where that one is. How far it stays behind has an end, so that nobody walks out of the picture.
  * It takes a view that is put together anew (map_view.c); in one of the original's size the picture has no room for it.
  *
+ * ENEMIES AND WHAT FLIES. The big enemies have their places in parts of a dot, and are shown there and not at the whole dot below. What is thrown, shot or
+ * cast, and a number over a head, go a whole number of dots in each step, now one more and now one less: they are shown at the weighted middle of their
+ * last places. Whoever is struck trembles, a dot in every other step: he sways softly instead, as the ground does (eyes/sway.h).
+ *
  * The places are kept with the game's state, so that a step run ahead (system/kept.h) leaves nothing behind; but the game itself never asks for
  * them: walls, talk and blows go by its own places. In a network game nothing is evened.
  */
@@ -42,8 +46,15 @@ void even_slant(const struct Actor *a, s8 *across, s8 *down);
 
 void even_step(void);                   /* behind each step of the game, when the view has followed */
 
+/* What the drawing tells: a big enemy is shown at his place (Actor.boss), and somebody is drawn so far aside because he trembles. */
+void even_shown(const struct Actor *a);
+void even_trembles(const struct Actor *a, int across, int down);
+void even_layer_noted(const struct Actor *a);           /* the second layer is this one, */
+void even_layer_shown(void);                            /* and is placed where he was then */
+
 /* What is to be added to the place on the map, in 256ths of a dot. */
 GlideWay even_actor(int number);
+GlideWay even_part(int number, int part);       /* the same of what is his: FIGURE_ (eyes/glide.h) */
 GlideWay even_layer(int layer);
 
 #endif

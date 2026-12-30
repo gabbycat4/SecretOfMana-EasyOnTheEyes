@@ -21,8 +21,9 @@ enum { GLIDE_LAYERS = 2, GLIDE_PARTS = 256 };           /* places are in 256ths 
 typedef struct GlideWay { s32 x, y; } GlideWay;         /* to the right and down */
 
 /* Whose sprite it is, by the parts that go ways of their own. 0 is nobody. */
-enum { FIGURE_BODY, FIGURE_SHADOW, FIGURE_HELD, FIGURE_GATHER, FIGURE_MISSILES, FIGURE_SHOTS = FIGURE_MISSILES + 3, FIGURE_PARTS = FIGURE_SHOTS + 3 };
-enum { FIGURES_WANDERING = 128, FIGURES = 256 };        /* the first of those that go over the picture */
+enum { FIGURE_BODY, FIGURE_SHADOW, FIGURE_HELD, FIGURE_GATHER, FIGURE_MISSILES, FIGURE_SHOTS = FIGURE_MISSILES + 3, FIGURE_FIRST_DIGIT = FIGURE_SHOTS + 3, FIGURE_LAST_DIGIT,
+       FIGURE_PARTS };                  /* the outer digits of a number swing lower than the middle one, which is what he holds */
+enum { FIGURES_WANDERING = 160, FIGURES = 256 };        /* the first of those that go over the picture */
 
 /* What of a step's picture moves. */
 typedef struct GlideStep {

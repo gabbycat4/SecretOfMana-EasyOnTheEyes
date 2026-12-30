@@ -9,6 +9,7 @@
 #include "engine/objects.h"
 #include "engine/map_view.h"
 #include "engine/party_icons.h"
+#include "eyes/even.h"
 #include "video/view.h"
 
 enum { MENU_SPRITES = 64 };             /* so many come first behind a menu, and are its own */
@@ -137,14 +138,32 @@ static void tremble(Actor *a)
     if (--a->tremble_time == 0)
         a->look_flags &= 0xF0;
     else if (!(g.frame_counter & 1)) {
+        const int x = a->screen_x, y = a->screen_y;
+
         a->screen_x ^= a->look_flags & 1;
         a->screen_y ^= a->look_flags >> 1 & 1;
+        even_trembles(a, a->screen_x - x, a->screen_y - y);
     }
 }
 
 static void put_held_then_body(Actor *a, ScreenSpot at)
 {
     SpritePutPiecesOf(SpriteFigure(a, FIGURE_HELD), a->held_list_made, a->held_pieces, at.x, at.y);
+    SpritePutBodyUnlessDone(a);
+}
+
+/* The digits of a number swing to different heights, so each is a figure of its own. */
+static void put_number_then_body(Actor *a, ScreenSpot at)
+{
+    enum { DIGITS = 3 };
+    static const u8 whose[DIGITS] = { FIGURE_FIRST_DIGIT, FIGURE_HELD, FIGURE_LAST_DIGIT };
+
+    for (int i = 0; i < a->held_pieces && i < DIGITS; i++) {
+        Piece digit = a->held_list_made[i];
+
+        digit.y = 0;
+        SpritePutPiecesOf(SpriteFigure(a, whose[i]), &digit, 1, at.x, at.y + a->held_list_made[i].y);
+    }
     SpritePutBodyUnlessDone(a);
 }
 
@@ -213,6 +232,8 @@ static void ObjectDrawHeldAndBody(Actor *a)
         SpritePutHeldParts(a);
         break;
     case EFFECT_NUMBER:
+        put_number_then_body(a, spot_beside(a, a->free_x, a->free_y));
+        break;
     case EFFECT_CASTS:
         put_held_then_body(a, spot_beside(a, a->free_x, a->free_y));
         break;

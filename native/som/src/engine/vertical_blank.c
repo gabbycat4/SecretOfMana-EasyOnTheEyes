@@ -68,6 +68,10 @@ static void show_boss_layer(void)
     s16 x, y;
 
     picture.second_alone = g.boss_in_play && g.layer_2_scrolls == 0;
+    if (picture.second_alone) {         /* another picture of his lies elsewhere in the layer: that is no way he goes */
+        picture.shaken[1].x -= ActorLayerShift().x;
+        picture.shaken[1].y -= ActorLayerShift().y;
+    }
     if (picture.second_alone && view_is_larger() && ActorLayerPlace(&x, &y)) {
         picture.scroll[1].x = x;
         picture.scroll[1].y = y;

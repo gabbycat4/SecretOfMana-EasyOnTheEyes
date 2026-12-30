@@ -3,13 +3,16 @@
 
 #include <math.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "engine/map_run.h"
 #include "engine/map_parts.h"
 #include "engine/map_rooms.h"
 #include "engine/map_view.h"
+#include "engine/object_draw.h"
 #include "engine/objects.h"
 #include "eyes/comfort.h"
+#include "eyes/sway.h"
 #include "system/state.h"
 #include "system/step.h"
 #include "video/video.h"
@@ -25,6 +28,7 @@ typedef struct Track {
     u16 frames;                         /* so many are taken together, in 16ths: the last one counts for a part */
     u8 wanted_less;                     /* frames for which fewer were wanted */
     GlideWay aside;                     /* what comes of it */
+    GlideWay aside_before;              /* a big enemy's in the step before: a number over him is drawn before he moves */
 } Track;
 
 static KEEP Track people[ACTORS];
@@ -347,8 +351,178 @@ static void step_layer(int number, int frames)
         layers[number].aside = eased(&layers[number], round, camera_turn());
 }
 
+/* ---- the big enemies ---- */
+
+/* Where he was shown last, and what of it are parts of a dot. He is drawn half his height over his place. */
+static KEEP struct Shown { bool now; GlideWay at, part; } shown[ACTORS];
+
+/* The second layer is one of them. It is placed before he moves, his sprites after that, so it has a track of its own. */
+typedef struct AsLayer { u8 number; GlideWay at, part; } AsLayer;
+static KEEP AsLayer layer_noted, as_layer;
+static KEEP Track layer_track;
+static KEEP u8 layer_tracked;           /* whose it is */
+
+static GlideWay place_of(const Actor *a) { return (GlideWay){ a->boss.place_x >> 8, (a->boss.place_y >> 8) - (s32)((u32)a->boss.altitude >> 9) }; }
+
+static GlideWay parts_of(const Actor *a)
+{
+    const int over = (u16)whole(a->boss.altitude) >> 1;
+    const GlideWay at = place_of(a);
+
+    return (GlideWay){ at.x - whole(a->boss.place_x) * GLIDE_PARTS, at.y - (whole(a->boss.place_y) - over) * GLIDE_PARTS };
+}
+
+void even_layer_noted(const Actor *a)
+{
+    layer_noted = (AsLayer){ .number = (u8)actor_number(a), .at = place_of(a), .part = parts_of(a) };
+}
+
+void even_layer_shown(void) { as_layer = layer_noted; }
+
+void even_shown(const Actor *a) { shown[actor_number(a)] = (struct Shown){ .now = true, .at = place_of(a), .part = parts_of(a) }; }
+
+
+enum { EACH = 3, EVERY_OTHER = 4 };
+
+/* Most go along circles and waves that are rounded to whole dots, a dot more in one step and a dot less in the next. The weighted middle of a few places
+   leaves little of that. One who has his turn in every other step only needs an even number of them. */
+static void step_big(int number)
+{
+    const Actor *a = &g.actors[number];
+    const struct Shown *s = &shown[number];
+    const GlideWay round = { g.map_wrap_width * GLIDE_PARTS, g.map_wrap_height * GLIDE_PARTS };
+
+    GlideWay way;
+
+    people[number].aside_before = people[number].aside;
+    if (!s->now && a->boss.every_other_frame == 0) {
+        track_forget(&people[number]);
+        return;
+    }
+    track_step(&people[number], s->at, round, 1);
+    way = middle_of(&people[number], round, a->boss.every_other_frame != 0 ? EVERY_OTHER : EACH);
+    people[number].aside = (GlideWay){ way.x + s->part.x, way.y + s->part.y };
+}
+
+/* ---- what is thrown, shot, cast, and numbers ---- */
+
+enum { FIRST_PART = FIGURE_HELD, PARTS_EVENED = FIGURE_PARTS - FIRST_PART, PART_PLACES = 5 };
+typedef struct PartTrack {
+    bool known;
+    GlideWay at[PART_PLACES];                /* in whole dots, the newest first */
+    GlideWay aside;
+} PartTrack;
+static KEEP PartTrack parts[ACTORS][PARTS_EVENED];
+
+static void part_step(int number, int part, bool there, int x, int y, GlideWay round)
+{
+    enum { FAR = 24 };
+    PartTrack *t = &parts[number][part - FIRST_PART];
+    const GlideWay at = { x, y };
+    const GlideWay none = { 0, 0 };
+    const int turn = part >= FIGURE_MISSILES && part < FIGURE_FIRST_DIGIT ? 2 : 3;     /* a number has more time than a blow */
+    GlideWay one, sum;
+
+    if (!there) {
+        *t = (PartTrack){ 0 };
+        return;
+    }
+    one = (GlideWay){ short_way(t->at[0].x - x, round.x), short_way(t->at[0].y - y, round.y) };
+    if (!t->known || abs(one.x) > FAR || abs(one.y) > FAR) {
+        *t = (PartTrack){ .known = true, .at = { at, at, at, at, at } };
+        return;
+    }
+    sum = none;
+    for (int i = 1; i < 2 * turn - 1; i++) {
+        const int counts = i < turn ? i + 1 : 2 * turn - 1 - i;
+
+        sum.x += short_way(t->at[i - 1].x - x, round.x) * counts;
+        sum.y += short_way(t->at[i - 1].y - y, round.y) * counts;
+    }
+    t->aside = (GlideWay){ sum.x * GLIDE_PARTS / (turn * turn), sum.y * GLIDE_PARTS / (turn * turn) };
+    for (int i = PART_PLACES - 1; i > 0; i--)
+        t->at[i] = t->at[i - 1];
+    t->at[0] = at;
+}
+
+/* Shots and numbers are counted from him, so they follow him by themselves. */
+static void step_parts(int number)
+{
+    const GlideWay round = { g.map_wrap_width, g.map_wrap_height }, none = { 0, 0 };
+    const Actor *a = &g.actors[number];
+    const bool there = actor_in_play(a), counts = there && a->effect == EFFECT_NUMBER;
+    const bool held = counts || (there && a->effect == EFFECT_ON_TARGET && a->held_motion != HELD_IN_CHAIN);
+    const int down = held ? spot_beside(a, a->free_x, a->free_y).y - a->screen_y + a->height + a->lift : 0;
+
+    part_step(number, FIGURE_HELD, held, a->free_x, down, none);
+    part_step(number, FIGURE_FIRST_DIGIT, counts, a->free_x, counts ? down + a->held_list_made[0].y : 0, none);
+    part_step(number, FIGURE_LAST_DIGIT, counts, a->free_x, counts ? down + a->held_list_made[2].y : 0, none);
+    for (int i = 0; i < ACTOR_MISSILES; i++) {
+        const Missile *m = &a->missiles[i];
+
+        part_step(number, FIGURE_MISSILES + i, there && a->missiles_fly && m->kind != 0 && m->wait == 0, m->x, m->y, round);
+    }
+    for (int i = 0; i < SPELL_SHOTS; i++) {
+        const Shot *s = &a->shots[i];
+
+        part_step(number, FIGURE_SHOTS + i, there && a->effect == EFFECT_SHOTS && s->kind != 0 && s->kind != SPELL_TRAIL && s->wait == 0, s->x, s->y, none);
+    }
+}
+
+/* ---- who trembles ---- */
+
+typedef struct Trembles {
+    GlideWay by;                        /* so far aside has the game drawn him in this step */
+    bool down;
+    u8 strength, steps;
+} Trembles;
+static KEEP Trembles trembles[ACTORS];
+
+void even_trembles(const Actor *a, int across, int down)
+{
+    trembles[actor_number(a)].by = (GlideWay){ across * GLIDE_PARTS, down * GLIDE_PARTS };
+}
+
+/* What takes its place: nothing, or a soft swaying. */
+static GlideWay tremble_step(int number)
+{
+    enum { FULL = 4, TURN = 10, DOTS = 3 * GLIDE_PARTS / 4, TREMBLES_DOWN = 2 };
+    static const s16 wave[TURN] = { 0, 150, 243, 243, 150, 0, -150, -243, -243, -150 };        /* 256 times the sine */
+    const Actor *a = &g.actors[number];
+    Trembles *t = &trembles[number];
+    const bool now = actor_in_play(a) && (a->look_flags & OBJECT_TREMBLES);
+    GlideWay way = { -t->by.x, -t->by.y };
+    s32 far;
+
+    t->by = (GlideWay){ 0, 0 };
+    if (!sway_wanted())
+        return (GlideWay){ 0, 0 };
+    if (comfort_of(COMFORT_SHAKING) == SHAKING_OFF || (!now && t->strength == 0)) {
+        t->strength = t->steps = 0;
+        return way;
+    }
+    if (t->strength == 0)
+        t->down = (a->look_flags & TREMBLES_DOWN) != 0;
+    if (now && t->strength < FULL)
+        t->strength++;
+    else if (!now)
+        t->strength--;
+    t->steps = (u8)((t->steps + 1) % TURN);
+    far = wave[t->steps] * DOTS / 256 * t->strength / FULL;
+    if (t->down)
+        way.y += far;
+    else
+        way.x += far;
+    return way;
+}
+
 static void forget(void)
 {
+    memset(shown, 0, sizeof shown);
+    memset(&as_layer, 0, sizeof as_layer);
+    track_forget(&layer_track);
+    memset(parts, 0, sizeof parts);
+    memset(trembles, 0, sizeof trembles);
     for (int i = 0; i < ACTORS; i++)
         track_forget(&people[i]);
     for (int i = 0; i < LAYERS; i++)
@@ -370,8 +544,15 @@ void even_step(void)
         return;
     for (int i = 0; i < ACTORS; i++) {
         const Actor *a = &g.actors[i];
+        const GlideWay tremble = tremble_step(i);
 
-        if (!actor_in_play(a) || (g.boss_in_play && !actor_is_hero(a))) {
+        step_parts(i);
+        if (g.boss_in_play && !actor_is_hero(a)) {
+            step_big(i);
+            shown[i].now = false;
+            continue;
+        }
+        if (!actor_in_play(a)) {
             track_forget(&people[i]);
             continue;
         }
@@ -383,14 +564,36 @@ void even_step(void)
             people[i].aside.x += part.x;
             people[i].aside.y += part.y;
         }
+        people[i].aside.x += tremble.x;
+        people[i].aside.y += tremble.y;
     }
     for (int i = 0; i < LAYERS; i++)
         step_layer(i, somebody_slants() ? STAIRS_TURN : frames_of_ground());
-    if (picture.second_alone)
-        layers[SECOND_LAYER].aside = layers[FIRST_LAYER].aside;         /* a boss, who stands on the ground */
+    if (picture.second_alone) {         /* a boss, who stands on the ground. The layer goes the other way */
+        const GlideWay ground = layers[FIRST_LAYER].aside;
+        GlideWay way;
+
+        if (layer_tracked != as_layer.number)
+            track_forget(&layer_track);
+        layer_tracked = as_layer.number;
+        track_step(&layer_track, as_layer.at, round, 1);
+        way = middle_of(&layer_track, round, EACH);
+        layers[SECOND_LAYER].aside = (GlideWay){ ground.x - way.x - as_layer.part.x, ground.y - way.y - as_layer.part.y };
+    }
 }
 
 GlideWay even_actor(int number) { return people[number].aside; }
+
+/* What is thrown goes by itself, from the moment it has left his hand. */
+GlideWay even_part(int number, int part)
+{
+    const bool drawn_first = g.boss_in_play && number >= HEROES && part >= FIRST_PART;
+    const GlideWay his = part >= FIGURE_MISSILES && part < FIGURE_SHOTS ? (GlideWay){ 0, 0 }
+                       : drawn_first ? people[number].aside_before : people[number].aside;
+    const GlideWay own = part >= FIRST_PART ? parts[number][part - FIRST_PART].aside : (GlideWay){ 0, 0 };
+
+    return (GlideWay){ his.x + own.x, his.y + own.y };
+}
 GlideWay even_layer(int layer) { return layers[layer].aside; }
 
 bool even_poses(void) { return glide_wanted() && !game_in_net(); }

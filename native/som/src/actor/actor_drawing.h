@@ -30,5 +30,6 @@ void ActorScrollLayer(const Actor *a);          /* scrolls it there */
 void ActorLayerChanged(bool turning);           /* it has a new picture, which is sent when the actor is shown */
 void ActorLayerForget(void);                    /* it has none */
 bool ActorLayerPlace(s16 *x, s16 *y);           /* the second layer's scroll in a view larger than the screen; false: nobody is drawn as it */
+GlideWay ActorLayerShift(void);         /* how far his picture now lies from his place in the layer */
 
 #endif

@@ -201,6 +201,7 @@ ShownAt ActorPlaceOnScreen(Actor *a)
     if (!(a->boss.look & LOOK_OWN_LINE))
         a->screen_y = shown.y;
     a->height = (u8)((u16)whole(a->boss.altitude) >> 1);
+    even_shown(a);
     return shown;
 }
 

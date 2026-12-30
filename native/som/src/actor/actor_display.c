@@ -5,11 +5,13 @@
 #include "actor/actor_drawing.h"
 #include "actor/actor_vblank.h"
 #include "engine/map_view.h"
+#include "eyes/even.h"
 #include "plus/plus.h"
 #include "video/view.h"
 
 static KEEP bool has_layer;             /* somebody is drawn as the second layer */
 static KEEP s16 layer_across, layer_down;    /* and the scroll that shows him, also where the original puts him aside */
+static KEEP GlideWay layer_shift;       /* what of it is his picture's own */
 
 static KEEP enum { NOTHING_NEW, NEW_LAYER, NEW_TURNING_LAYER } layer_news;
 
@@ -33,9 +35,13 @@ bool ActorLayerPlace(s16 *x, s16 *y)
     return true;
 }
 
+GlideWay ActorLayerShift(void) { return layer_shift; }
+
 /* Where the layer belongs: the actor's place with half its height taken off. */
 void ActorNoteLayerPlace(const Actor *a)
 {
+    if (!(a->boss.look & LOOK_ON_FIRST_LAYER))
+        even_layer_noted(a);
     g.actor_layer_x = whole(a->boss.place_x);
     g.actor_layer_y = (s16)(whole(a->boss.place_y) - ((u16)whole(a->boss.altitude) >> 1));
 }
@@ -66,8 +72,10 @@ void ActorScrollLayer(const Actor *a)
         g.layer_2_shown_x = (u16)across;
         g.layer_2_shown_y = (u16)-down;
         has_layer = true;
+        even_layer_shown();
         layer_across = across;
         layer_down = (s16)-down;
+        layer_shift = (GlideWay){ g.actor_layer_shift_x, g.actor_layer_shift_y };
     }
 }
 

@@ -142,7 +142,8 @@ typedef struct Picture {
     u8 main, sub;               /* SHOW_ bits */
     struct { s16 x, y; } scroll[4];
     GlideWay sway;              /* the ground is seen from so much aside, in 256ths of a dot, and everybody on it (eyes/sway.h) */
-    GlideWay shaken[2];         /* what of the scroll of the first two layers is the original's shaking: it is not to be glided over */
+    GlideWay shaken[2];         /* what of the scroll of the first two layers comes and goes at once, the original's shaking or the
+                                   shift of a boss's picture: it is not to be glided over */
     bool second_sways;          /* the second layer too: it is of the ground, or a boss */
     u8 mosaic, mosaic_layers;   /* size 1 to 16; SHOW_ bits */
     u8 small_sprite, large_sprite;      /* tiles across: 1, 2, 4 or 8 */

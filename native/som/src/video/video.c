@@ -853,8 +853,7 @@ static void find_layer(GlideStep *step, int layer)
     step->round[layer] = (GlideWay){ round_x * GLIDE_PARTS, round_y * GLIDE_PARTS };
 }
 
-/* How far a figure is shown aside of where the game has it: by his own way over the ground, and by that of the ground under him. What has left
-   somebody's hand goes by itself. */
+/* How far a figure is shown aside of where the game has it: by his own way over the ground, and by that of the ground under him. */
 static GlideWay figure_even(int figure, GlideWay ground)
 {
     const int number = figure - 1, part = number % FIGURE_PARTS;
@@ -862,8 +861,8 @@ static GlideWay figure_even(int figure, GlideWay ground)
 
     if (figure >= FIGURES_WANDERING)
         return own;
-    if (figure != 0 && (part < FIGURE_MISSILES || part >= FIGURE_SHOTS))
-        own = even_actor(number / FIGURE_PARTS);
+    if (figure != 0)
+        own = even_part(number / FIGURE_PARTS, part);
     return (GlideWay){ own.x - ground.x, own.y - ground.y };
 }
 
