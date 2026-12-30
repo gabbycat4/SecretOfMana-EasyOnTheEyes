@@ -4,6 +4,7 @@
 #include "engine/map_view.h"
 #include "system/state.h"
 #include "video/video.h"
+#include "eyes/glide.h"
 
 enum { IN_FRONT = 3 << 12 };            /* the priority all of them have */
 
@@ -116,6 +117,9 @@ void EffectSpriteShow(const EffectSprite *sprite, int x, int y)
     shown->large = false;
     shown->apart = only_eight_bits;             /* what wanders goes over the picture, not over the map */
     shown->from = only_eight_bits ? SPRITE_COMMON : SPRITE_EFFECT;
+    shown->figure = (u8)(only_eight_bits ? FIGURES_WANDERING + (sprite - effect_sprites) : 0);
+    shown->stands_x = shown->x;
+    shown->stands_y = shown->y;
 }
 
 /*

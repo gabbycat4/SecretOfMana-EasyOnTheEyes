@@ -332,6 +332,10 @@ static void make_layer(int number)
     picture.wide[number].on = true;
     picture.wide[number].at_x = (s16)(seen_x - first_column * FIELD_DOTS);
     picture.wide[number].at_y = (s16)(y - first_row * FIELD_DOTS);
+    picture.stands[number].x = (s16)seen_x;
+    picture.stands[number].y = (s16)y;
+    picture.stands[number].round_x = (s16)*layer.wrap_width;
+    picture.stands[number].round_y = (s16)*layer.wrap_height;
 }
 
 /* A hero who has come to a place that was not reached before, or a screen that an event has moved to, shows more of the map. While the party
@@ -361,6 +365,7 @@ static void look_for_more_in_sight(void)
 
 void MapViewUpdate(void)
 {
+    picture.home = (u8)MapRoomsHome();
     if (!is_wanted()) {
         picture.wide[FIRST_LAYER].on = false;
         picture.wide[SECOND_LAYER].on = false;

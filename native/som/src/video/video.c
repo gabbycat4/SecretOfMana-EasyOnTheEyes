@@ -2,6 +2,7 @@
 #include "video/video.h"
 #include "video/painting.h"
 #include "video/wide_ground.h"
+#include "eyes/glide.h"
 
 #include <stdarg.h>
 #include <stdio.h>
@@ -620,6 +621,7 @@ void video_init(void)
 
 void video_show_all(void)
 {
+    glide_forget();
     for (int set = 0; set < TILE_SETS; set++) {
         if (set_forms[set].planes == 0)
             video_ground_tiles((TileSet)set, 0, tiles_given[set], set_forms[set].tiles);
@@ -772,7 +774,7 @@ static int way_round(int from, int to, int size)
 /* How far the view lies aside of the original's screen, for all that is on a map. */
 static int aside(void) { return frame.on_map ? picture.aside : 0; }
 
-static int engine_scroll_x(int layer, int x)
+static int scroll_x_in_step(int layer, int x)
 {
     enum { ROUND = 512, TEXT = 2 };
 
@@ -785,7 +787,7 @@ static int engine_scroll_x(int layer, int x)
     return is_text(layer) ? x + TEXT_LEFT * TEXT_DOTS : x;
 }
 
-static int engine_scroll_y(int layer, int y)
+static int scroll_y_in_step(int layer, int y)
 {
     enum { ROUND = 256 };
 
@@ -795,6 +797,60 @@ static int engine_scroll_y(int layer, int y)
         y += TEXT_TOP * TEXT_DOTS;
     return y - frame.above;
 }
+
+/* ---- between two steps (eyes/glide.h) ---- */
+
+/* In whole dots, and the 256ths over them. */
+static int dots_of(s32 parts) { return parts >> 8; }
+static int parts_of(s32 parts) { return parts & 0xFF; }
+
+static GlideWay layer_glides(int layer) { return layer < GLIDE_LAYERS ? glide_layer(layer) : (GlideWay){ 0, 0 }; }
+
+static int engine_scroll_x(int layer, int x) { return scroll_x_in_step(layer, x) + dots_of(layer_glides(layer).x); }
+static int engine_scroll_y(int layer, int y) { return scroll_y_in_step(layer, y) + dots_of(layer_glides(layer).y); }
+
+/* Where a layer stands. One that is put together for the view stands on the map: its own tile map begins somewhere else every 16 dots. */
+static void find_layer(GlideStep *step, int layer)
+{
+    enum { ACROSS = 512, DOWN = 256 };
+    int x = scroll_x_in_step(layer, picture.scroll[layer].x), y = scroll_y_in_step(layer, picture.scroll[layer].y);
+    int round_x = ACROSS, round_y = DOWN;
+
+    step->wide[layer] = is_wide(layer);
+    if (step->wide[layer]) {
+        x += picture.stands[layer].x - picture.wide[layer].at_x;
+        y += picture.stands[layer].y - picture.wide[layer].at_y;
+        round_x = picture.stands[layer].round_x;
+        round_y = picture.stands[layer].round_y;
+    }
+    step->layer[layer] = (GlideWay){ x * GLIDE_PARTS, y * GLIDE_PARTS };
+    step->round[layer] = (GlideWay){ round_x * GLIDE_PARTS, round_y * GLIDE_PARTS };
+}
+
+static void tell_step(void)
+{
+    static GlideStep step;
+
+    memset(&step, 0, sizeof step);
+    step.glides = screen == SCREEN_MAP && !picture.dark && picture.brightness > 0;
+    if (step.glides) {
+        step.scene = picture.scene;
+        step.ground = picture.home;
+        for (int i = 0; i < GLIDE_LAYERS; i++)
+            find_layer(&step, i);
+        for (int i = 0; i < SPRITES; i++) {
+            const Sprite *s = &sprites[i];
+
+            if (s->y == SPRITE_OFF || s->figure == 0)
+                continue;
+            step.there[s->figure] = true;
+            step.figure[s->figure] = (GlideWay){ (s->stands_x - (s->apart ? 0 : aside())) * GLIDE_PARTS, s->stands_y * GLIDE_PARTS };
+        }
+    }
+    glide_step(&step);
+}
+
+static GlideWay sprite_glides(const Sprite *s) { return s->apart && s->figure == 0 ? (GlideWay){ 0, 0 } : glide_figure(s->figure); }
 
 static nshvc_map map_of(int layer, TileMap map)
 {
@@ -827,6 +883,8 @@ static void draw_layers(const ScreenForm *form)
         if (form->layer_sets[i] != NO_SET) {
             layer.scroll_x = engine_scroll_x(i, picture.scroll[i].x);
             layer.scroll_y = engine_scroll_y(i, picture.scroll[i].y);
+            layer.scroll_x_sub = (s16)parts_of(layer_glides(i).x);
+            layer.scroll_y_sub = (s16)parts_of(layer_glides(i).y);
             layer.wrap = comes_round(i);
             layer.tiles = sets[form->layer_sets[i]];
             layer.map = map_of(i, form->layer_maps[i]);
@@ -883,6 +941,7 @@ static void draw_sprites(const ScreenForm *form)
         const Sprite *s = &sprites[i];
         u8 size = s->large ? picture.large_sprite : picture.small_sprite;
         bool shadow = s->from != SPRITE_EFFECT && (s->look & TILE) < picture.shadow_tiles;
+        GlideWay way;
 
         if (s->y == SPRITE_OFF)
             continue;
@@ -891,8 +950,10 @@ static void draw_sprites(const ScreenForm *form)
             continue;
         }
         greys = greys || s->from == SPRITE_GREY;
+        way = sprite_glides(s);
         list[count++] = (nshvc_sprite){
-            .x = s->x + view.x - (s->apart ? 0 : aside()), .y = s->y + view.y, .width = size, .height = size,
+            .x = s->x + view.x - (s->apart ? 0 : aside()) + dots_of(way.x), .y = s->y + view.y + dots_of(way.y), .width = size, .height = size,
+            .x_sub = (s16)parts_of(way.x), .y_sub = (s16)parts_of(way.y),
             .tiles = sets[s->from == SPRITE_EFFECT ? TILES_EFFECT : form->sprite_set],
             .tile = s->look & TILE,
             .palette = shadow ? SHADOW_PALETTE : (u32)(s->look >> PALETTE_AT & 7) + (s->from == SPRITE_GREY ? GREY_PALETTE : 0),
@@ -989,6 +1050,9 @@ static void line_changes(int line, LineEffect e, s32 value)
     case LINE_SCROLL_Y_2:
     case LINE_SCROLL_Y_3:
         value = engine_scroll_y((int)(e - LINE_SCROLL_Y_1), value);
+        break;
+    case LINE_SCROLL_Y_2_PART:
+        value += parts_of(layer_glides(1).y);
         break;
     case LINE_GROUND_Y:
         value -= frame.above;
@@ -1109,7 +1173,7 @@ static nshvc_limits limits_now(void)
     return limits;
 }
 
-void video_draw(void)
+void video_draw(float between)
 {
     const ScreenForm *form = &screen_forms[screen];
     nshvc_limits limits;
@@ -1123,6 +1187,10 @@ void video_draw(void)
     if (screen == SCREEN_TITLE)
         painting_prepare();
     lay_frame();
+    if (glide_asks())
+        tell_step();
+    glide_start(between);
+    shown.at_window = glide_on();
     limits = limits_now();
     shown.origin_x = view.x;
     shown.origin_y = view.y - frame.above;

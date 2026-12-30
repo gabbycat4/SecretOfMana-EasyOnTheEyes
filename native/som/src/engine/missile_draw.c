@@ -43,7 +43,7 @@ static void WeaponMissileSpin(Piece *piece, int kind)
 }
 
 /* The long kind is of two pieces: the second lies 16 dots behind the first, turned over. */
-static void draw_long(const Missile *m, ScreenSpot at)
+static void draw_long(u8 figure, const Missile *m, ScreenSpot at)
 {
     Piece pieces[2] = { m->piece, m->piece };
 
@@ -62,25 +62,25 @@ static void draw_long(const Missile *m, ScreenSpot at)
         break;
     }
     pieces[1].look ^= m->way == WAY_RIGHT || m->way == WAY_LEFT ? TURNED_ACROSS : TURNED_DOWN;
-    SpritePutPieces(pieces, 2, at.x, at.y);
+    SpritePutPiecesOf(figure, pieces, 2, at.x, at.y);
 }
 
 /*
  * @routine C2:C3E5 WeaponMissileDraw
  * WHAT IT DOES: Draws one missile that is in the air or lies on the ground. Those that come back spin while they fly.
  */
-static void WeaponMissileDraw(Missile *m)
+static void WeaponMissileDraw(u8 figure, Missile *m)
 {
     if (m->kind == 0 || m->wait != 0)
         return;
     if (m->kind == MISSILE_LONG) {
-        draw_long(m, WeaponMissileOnScreen(m));
+        draw_long(figure, m, WeaponMissileOnScreen(m));
         return;
     }
     if (m->kind >= MISSILE_COMES_BACK && m->lies_time == 0 && (g.frame_counter & 3) == 0)
         WeaponMissileSpin(&m->piece, m->kind);
     ScreenSpot at = WeaponMissileOnScreen(m);
-    SpritePutPieces(&m->piece, 1, at.x, at.y);
+    SpritePutPiecesOf(figure, &m->piece, 1, at.x, at.y);
 }
 
 /*
@@ -90,5 +90,5 @@ static void WeaponMissileDraw(Missile *m)
 void WeaponMissilesDraw(Actor *owner)
 {
     for (int i = 0; i < ACTOR_MISSILES; i++)
-        WeaponMissileDraw(&owner->missiles[i]);
+        WeaponMissileDraw(SpriteFigure(owner, FIGURE_MISSILES + i), &owner->missiles[i]);
 }

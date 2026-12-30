@@ -108,6 +108,8 @@ typedef struct Sprite {
     bool large;
     u8 from;                    /* SPRITE_COMMON and so on */
     bool apart;                 /* it belongs to the picture, not to what is on the map: it stands still when the view lies aside */
+    u8 figure;                  /* whose it is (eyes/glide.h), 0 nobody's; all of one figure go the same way between two steps */
+    s16 stands_x, stands_y;     /* the spot on the screen that the figure was put at */
 } Sprite;
 enum { SPRITES = 128, SPRITE_OFF = 0x7FE0 };
 void video_sprites(const Sprite sprites[SPRITES]);
@@ -154,6 +156,9 @@ typedef struct Picture {
     struct { bool on; s16 from_x, from_y, at_x, at_y; } wide[2];
                                 /* for the first two layers of a map in a larger view: MAP_WIDE_1 or MAP_WIDE_2 is shown in place of the
                                    layer's own map; where the layer's scroll is `from`, the dot `at` of it is at the screen's corner */
+    struct { s16 x, y, round_x, round_y; } stands[2];   /* and that dot's place on the map, which comes round after so many (eyes/glide.h) */
+    u8 home;                    /* the layer that the heroes walk on */
+    u32 scene;                  /* another number for each map that is set up */
     s32 aside;                  /* on a map: so many dots further right than the original's screen the view lies (engine/map_view.h) */
     struct { s32 open, up; } painting;  /* the title's (video/painting.h), in 256ths of a dot: how high the band is that shows it, 0 for not at
                                    all; and how far it stands above its last place */
@@ -192,6 +197,6 @@ void video_show_all(void);      /* the engine gets all tiles, maps and colours a
    video_show_new() tells what is other than what it has. */
 void video_quiet(bool on);
 void video_show_new(void);
-void video_draw(void);          /* hands the whole of it to the engine: from the game's draw */
+void video_draw(float between); /* hands the whole of it to the engine: from the game's draw. On a map between the last two steps (eyes/glide.h) */
 
 #endif

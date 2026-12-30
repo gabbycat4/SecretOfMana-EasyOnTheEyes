@@ -3,6 +3,7 @@
 #define SOM_OBJECT_DRAW_H
 
 #include "system/state.h"
+#include "eyes/glide.h"
 
 enum { TURNED_ACROSS = 0x40, TURNED_DOWN = 0x80 };      /* in Piece.look, Actor.flags and Actor.flips */
 
@@ -13,6 +14,9 @@ void ObjectDrawForMenu(void);           /* all objects from sprite 64 on, the he
 
 /* Puts pieces into the sprites, those that can be seen, with x and y as the middle of the picture. */
 void SpritePutPieces(const Piece *pieces, int count, int x, int y);
+/* The same for a figure, which goes between two steps by the way of (x, y): the part is one of FIGURE_BODY and so on (eyes/glide.h). */
+void SpritePutPiecesOf(u8 figure, const Piece *pieces, int count, int x, int y);
+u8 SpriteFigure(const Actor *a, int part);
 
 /* A place on the screen, from the picture's upper left corner. */
 typedef struct ScreenSpot { s16 x, y; } ScreenSpot;

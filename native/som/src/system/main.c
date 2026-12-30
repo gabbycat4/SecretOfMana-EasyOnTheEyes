@@ -147,8 +147,7 @@ static void ahead(const nshvc_input *input)
 
 static void draw(float between)
 {
-    (void)between;
-    video_draw();
+    video_draw(between);
     plus_quick_draw(pause_is_open());
     touch_draw(pause_is_open());
     pause_draw();

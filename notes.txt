@@ -14,7 +14,7 @@ STEP 1, Dec 30 2026: built, played 5 minutes, pushed
       That fits them; it is not proven for each one, as the log does not know of doors.
     our clock let go of the screen for a second a few times without need: see STEP 1b, the clock.
 
-STEP 1b, Dec 30: put in, not yet built or seen on the real PC
+STEP 1b, Dec 30: DONE. She says: the shopkeepers look good
   THE BLACK BOX OVER THE SHOPKEEPERS: a mistake in the author's wide view, in 2.3 and still in 2.4. Not made by us.
     The wide view covers rooms that cannot be reached with the map's black. For that it asks whether a field of one colour is black, and looked in
     g.map_colours. The game fills those only on maps with moving colours; on others there is nothing in them, or an older map's colours.
@@ -30,3 +30,26 @@ STEP 1b, Dec 30: put in, not yet built or seen on the real PC
     TESTED with the times of her own log: the old one lets go at 190 and 204 s, the new one never after its first second. Made-up screens: 240, 120, 60 Hz held
       with and without the wobble; 144, 165, 200, 250 Hz and many late pictures still refused. NOT TESTED: on a real screen.
       The program for it: SecretOfMana_work/step1b/clock_test.c.
+
+STEP 1 ON THE REAL PC, again (Dec 30, step1b/pace2.txt, 206 s): she says the shopkeepers look good. The clock held but for one longer stop near the end (at 197 s).
+  99.96 % of the steps got 4 pictures; by refreshes 99.65 %, the others in 15 short spots, which fits doors (not proven one by one). Good enough to go on.
+
+STEP 2a, EVEN PIXELS, THE MAP AND ALL WHO ARE ON IT: Dec 30, put in, not yet built or seen on the real PC
+  native/som/src/eyes/glide.c, glide.h, after Chrono's. Each picture is drawn on the way from the last step but one to the last, 1/4, 2/4, 3/4, 1. Never past it.
+  LAYERS go by their place on the map (Picture.stands, set in map_view.c make_layer), as the wide map is put together anew every 16 dots.
+  SPRITES: each knows whose it is and where that one was put (Sprite.figure, stands_x, stands_y; SpritePutPiecesOf). Body, shadow, held thing, missiles and shots are
+    figures of their own. Whoever flickers (drawn in every other step) was half way in between. Bosses made of sprites glide too, by whole dots.
+  A CUT: another map (Picture.scene), a dark picture, a jump of more than 16 dots, a loaded state. The talk and the status line do not glide.
+  ENGINE: nshvc_screen.at_window, as in Chrono (commit 3, redone by hand), so that still things keep their look while others move.
+  SOM_GLIDE=0 is the author's picture. A 60 Hz screen gets no glide and no delay.
+  TESTED on the test machine, run ahead on, four pictures a step:
+    Potos, her save: 2,953 steps: the ground goes equally in all four pictures. Walking is 1/2 dot a picture.
+    33 runs over about 130 places, random walking, 44,261 steps, 354,455 looks at who stands: none slides against the ground. One single step of all was a cut instead of a glide.
+      The test finds a planted mistake of 1/256 of a dot.
+    SOM_GLIDE=0: 407 of 407 pictures bit for bit as before.
+    639 pictures drawn at the very start of the way: the same as the step before but for poses and waving flowers, also at the edges of the wide view.
+    --ahead-check: as before.
+  NOT TESTED: the real graphics card, long story scenes.
+  STILL AS BEFORE, on purpose: townspeople, friends and stairs go by whole dots, only smoother (step 2b); layers of half speed (2b); enemies and bosses by their fractions (2c);
+    ring menu, flight, bosses on a turning ground (2c, 2d). The camera still sets out and stops at once (step 3).
+  Quick saves of older builds cannot be loaded (Sprite and Picture have grown).

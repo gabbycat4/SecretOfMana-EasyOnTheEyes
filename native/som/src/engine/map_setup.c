@@ -108,6 +108,7 @@ void MapSetUp(void)
     MapDriftSetUp();
     PartyEnterMap();
     MapViewForget();                    /* only now is all there that it goes by */
+    picture.scene++;
     ObjectPlacesStart();
     ScreenHealthRebuild();
     SpriteTableClear();

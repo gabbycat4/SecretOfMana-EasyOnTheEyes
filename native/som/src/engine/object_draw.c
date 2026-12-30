@@ -28,6 +28,7 @@ void SpriteTableClear(void)
         s->large = false;
         s->from = SPRITE_COMMON;
         s->apart = false;
+        s->figure = 0;
     }
     g.sprite_next = 0;
     ObjectSortDrawOrder();
@@ -143,7 +144,7 @@ static void tremble(Actor *a)
 
 static void put_held_then_body(Actor *a, ScreenSpot at)
 {
-    SpritePutPieces(a->held_list_made, a->held_pieces, at.x, at.y);
+    SpritePutPiecesOf(SpriteFigure(a, FIGURE_HELD), a->held_list_made, a->held_pieces, at.x, at.y);
     SpritePutBodyUnlessDone(a);
 }
 

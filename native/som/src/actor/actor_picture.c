@@ -11,6 +11,7 @@
 #include "actor/actor_tiles.h"
 #include "data/data.h"
 #include "engine/map_view.h"
+#include "engine/object_draw.h"
 #include "plus/plus.h"
 #include "sprite/script_run.h"
 
@@ -213,7 +214,7 @@ ShownAt ActorPlaceOnScreen(Actor *a)
  * The bit that stands for its size in the piece's word is one of priority in the sprite's: set, or clear for an actor that
  * goes behind.
  */
-static void show_piece(const SpritePiece *piece, ShownAt at, bool behind)
+static void show_piece(u8 figure, const SpritePiece *piece, ShownAt at, bool behind)
 {
     enum { MARGIN = 32, SCREEN_WIDTH = 256, SCREEN_LINES = 224, PRIORITY = PIECE_LARGE };
     int x = (s16)(at.x + piece->x);
@@ -228,7 +229,8 @@ static void show_piece(const SpritePiece *piece, ShownAt at, bool behind)
         .y = (s16)y,
         .look = (u16)(behind ? piece->look & ~PRIORITY : piece->look | PRIORITY),
         .large = piece->look & PIECE_LARGE,
-        .apart = apart
+        .apart = apart,
+        .figure = figure, .stands_x = (s16)at.x, .stands_y = (s16)at.y
     };
 }
 
@@ -247,5 +249,5 @@ void ActorShow(Actor *a)
     actor_look_seen = a->boss.look;
     at.y = (s16)(at.y - ((u16)whole(a->boss.altitude) >> 1) - 1);
     for (int i = a->boss.pieces.count - 1; i >= 0; i--)
-        show_piece(&a->boss.pieces.piece[i], at, a->boss.flags & ACTOR_BEHIND);
+        show_piece(SpriteFigure(a, FIGURE_BODY), &a->boss.pieces.piece[i], at, a->boss.flags & ACTOR_BEHIND);
 }

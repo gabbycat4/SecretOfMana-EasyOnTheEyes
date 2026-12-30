@@ -15,7 +15,7 @@ enum { PICTURE_HEIGHT = 0xE0 };
  * HOW: The line of a piece that lies only too far to the side is written all the same, though the sprite is not used up. In a map's frame
  * that sprite is hidden at the end.
  */
-void SpritePutPieces(const Piece *pieces, int count, int x, int y)
+void SpritePutPiecesOf(u8 figure, const Piece *pieces, int count, int x, int y)
 {
     const int left = MapViewLeft(), right = MapViewRight();
 
@@ -34,9 +34,16 @@ void SpritePutPieces(const Piece *pieces, int count, int x, int y)
         s->large = false;
         s->from = SPRITE_COMMON;
         s->apart = false;
+        s->figure = figure;
+        s->stands_x = (s16)x;
+        s->stands_y = (s16)y;
         g.sprite_next++;
     }
 }
+
+void SpritePutPieces(const Piece *pieces, int count, int x, int y) { SpritePutPiecesOf(0, pieces, count, x, y); }
+
+u8 SpriteFigure(const Actor *a, int part) { return (u8)(1 + actor_number(a) * FIGURE_PARTS + part); }
 
 /*
  * @routine C0:E5CE SpritePutObjectBody
@@ -66,7 +73,7 @@ void SpritePutBodyUnlessDone(Actor *a)
  */
 void SpritePutPiecesAtObject(Actor *a, const Piece *pieces, int count)
 {
-    SpritePutPieces(pieces, count, a->screen_x, a->screen_y - a->height - a->lift);
+    SpritePutPiecesOf(SpriteFigure(a, FIGURE_BODY), pieces, count, a->screen_x, a->screen_y - a->height - a->lift);
 }
 
 /* The line of a picture so many dots over an object. By a slip of the original it is a dot too high, but not for an enemy whose lift is below
@@ -83,7 +90,7 @@ static void put_chain(Actor *a)
 {
     enum { OVER = 0x60 };
 
-    SpritePutPieces(a->held_list_made, a->chain_shown, a->screen_x, line_over(a, OVER));
+    SpritePutPiecesOf(SpriteFigure(a, FIGURE_HELD), a->held_list_made, a->chain_shown, a->screen_x, line_over(a, OVER));
 }
 
 /* The last five of the pieces shown, and the same turned over both ways. */
@@ -105,7 +112,7 @@ static void put_with_double(Actor *a)
         over = 1;
     }
     ObjectHeldDoubleTurned(first, count, doubled);
-    SpritePutPieces(doubled, 2 * count, at->screen_x, line_over(at, over));
+    SpritePutPiecesOf(SpriteFigure(a, FIGURE_HELD), doubled, 2 * count, at->screen_x, line_over(at, over));
 }
 
 /*
@@ -130,10 +137,10 @@ void SpritePutHeldParts(Actor *a)
 {
     for (int i = 0; i < SPELL_SHOTS; i++) {
         HeldPart shot = MagicShotSprites(a, i);
-        SpritePutPieces(shot.pieces, shot.count, shot.x, shot.y);
+        SpritePutPiecesOf(SpriteFigure(a, FIGURE_SHOTS + i), shot.pieces, shot.count, shot.x, shot.y);
     }
     HeldPart sparks = MagicGatherSpot(a);
-    SpritePutPieces(sparks.pieces, sparks.count, sparks.x, sparks.y);
+    SpritePutPiecesOf(SpriteFigure(a, FIGURE_GATHER), sparks.pieces, sparks.count, sparks.x, sparks.y);
     SpritePutBodyUnlessDone(a);
 }
 
@@ -162,7 +169,10 @@ static void SpritePutOneAtObject(const Actor *a, u16 look, int x)
         return;
     if (g.sprite_next >= SPRITES)
         return;
-    g.sprites[g.sprite_next++] = (Sprite){ .x = (s16)across, .y = (s16)down, .look = look };
+    g.sprites[g.sprite_next++] = (Sprite){
+        .x = (s16)across, .y = (s16)down, .look = look,
+        .figure = SpriteFigure(a, FIGURE_SHADOW), .stands_x = (s16)a->screen_x, .stands_y = a->screen_y
+    };
 }
 
 /* Whether the running event leaves this shadow out: event flag 1 has a bit for the led hero's alone and one for those of all heroes. */
