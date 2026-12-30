@@ -1021,6 +1021,14 @@ static bool is_blank(int column, int row)
            || row >= map.height - map.blank[LOWER_SIDE];
 }
 
+/* It has the very colour of what is laid over the rest. */
+static bool is_like_cover(int column, int row)
+{
+    u16 here, cover;
+
+    return one_colour(column, row, &here) && one_colour(map.cover.column, map.cover.row, &cover) && here == cover;
+}
+
 static FieldSeen find_field(int column, int row)
 {
     if (is_blank(column, row)) {
@@ -1035,6 +1043,10 @@ static FieldSeen find_field(int column, int row)
 
         covered.is_covered = true;
         nothing.is_itself = true;
+        if (is_like_cover(column, row)) {       /* it need not be covered, and can lie behind who stands there while the cover lies before him */
+            nothing.shown[FIRST_LAYER] = nothing.shown[SECOND_LAYER] = (MapField){ (u8)column, (u8)row };
+            return nothing;
+        }
         if (seen_times[look_at(map.empty.column, map.empty.row)] == 0)
             return covered;             /* the map maker's paper, which the original never shows */
         return look_at(column, row) == look_at(map.empty.column, map.empty.row) ? nothing : covered;

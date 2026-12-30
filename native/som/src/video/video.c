@@ -2,6 +2,7 @@
 #include "video/video.h"
 #include "video/painting.h"
 #include "video/wide_ground.h"
+#include "eyes/even.h"
 #include "eyes/glide.h"
 
 #include <stdarg.h>
@@ -823,8 +824,23 @@ static void find_layer(GlideStep *step, int layer)
         round_x = picture.stands[layer].round_x;
         round_y = picture.stands[layer].round_y;
     }
-    step->layer[layer] = (GlideWay){ x * GLIDE_PARTS, y * GLIDE_PARTS };
+    step->layer_even[layer] = even_layer(layer);
+    step->layer[layer] = (GlideWay){ x * GLIDE_PARTS + step->layer_even[layer].x, y * GLIDE_PARTS + step->layer_even[layer].y };
     step->round[layer] = (GlideWay){ round_x * GLIDE_PARTS, round_y * GLIDE_PARTS };
+}
+
+/* How far a figure is shown aside of where the game has it: by his own way over the ground, and by that of the ground under him. What has left
+   somebody's hand goes by itself. */
+static GlideWay figure_even(int figure, GlideWay ground)
+{
+    const int number = figure - 1, part = number % FIGURE_PARTS;
+    GlideWay own = { 0, 0 };
+
+    if (figure >= FIGURES_WANDERING)
+        return own;
+    if (figure != 0 && (part < FIGURE_MISSILES || part >= FIGURE_SHOTS))
+        own = even_actor(number / FIGURE_PARTS);
+    return (GlideWay){ own.x - ground.x, own.y - ground.y };
 }
 
 static void tell_step(void)
@@ -838,13 +854,17 @@ static void tell_step(void)
         step.ground = picture.home;
         for (int i = 0; i < GLIDE_LAYERS; i++)
             find_layer(&step, i);
+        step.figure_even[0] = figure_even(0, step.layer_even[step.ground]);
         for (int i = 0; i < SPRITES; i++) {
             const Sprite *s = &sprites[i];
+            GlideWay even;
 
             if (s->y == SPRITE_OFF || s->figure == 0)
                 continue;
+            even = s->apart ? (GlideWay){ 0, 0 } : figure_even(s->figure, step.layer_even[step.ground]);
             step.there[s->figure] = true;
-            step.figure[s->figure] = (GlideWay){ (s->stands_x - (s->apart ? 0 : aside())) * GLIDE_PARTS, s->stands_y * GLIDE_PARTS };
+            step.figure_even[s->figure] = even;
+            step.figure[s->figure] = (GlideWay){ (s->stands_x - (s->apart ? 0 : aside())) * GLIDE_PARTS + even.x, s->stands_y * GLIDE_PARTS + even.y };
         }
     }
     glide_step(&step);

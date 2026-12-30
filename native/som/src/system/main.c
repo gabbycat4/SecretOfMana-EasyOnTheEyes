@@ -4,6 +4,7 @@
 #include "audio/sound.h"
 #include "data/data.h"
 #include "engine/map_view.h"
+#include "eyes/even.h"
 #include "input/controls.h"
 #include "input/told.h"
 #include "input/touch.h"
@@ -37,6 +38,7 @@ static void step(const Telling told[PLAYERS])
     memcpy(turn.told, told, sizeof turn.told);
     game_step(&turn, false);
     MapViewUpdate();
+    even_step();
 }
 
 /* The steps of a network game that are due, and the picture of what came of them in this machine's window. */

@@ -4,6 +4,7 @@
 #include "engine/object_draw.h"
 
 #include "engine/objects.h"
+#include "eyes/even.h"
 #include "plus/feedback.h"
 
 enum { PICTURE_HEIGHT = 0xE0 };
@@ -24,10 +25,10 @@ void SpritePutPiecesOf(u8 figure, const Piece *pieces, int count, int x, int y)
         s16 across = (s16)(x + pieces[i].x);
         s16 down = (s16)(y + pieces[i].y);
 
-        if (down < -16 - view.y || down >= PICTURE_HEIGHT + view.y)
+        if (down < -16 - EVEN_MARGIN - view.y || down >= PICTURE_HEIGHT + EVEN_MARGIN + view.y)
             continue;
         s->y = down;
-        if (across < left - 16 || across >= right)
+        if (across < left - 16 - EVEN_MARGIN || across >= right + EVEN_MARGIN)
             continue;
         s->x = across;
         s->look = piece_look(pieces[i]);
@@ -164,8 +165,8 @@ static void SpritePutOneAtObject(const Actor *a, u16 look, int x)
     int down = a->screen_y - 8;
     int across = a->screen_x + x;
 
-    if (!can_be_seen(&down, 16, -view.y, PICTURE_HEIGHT + view.y, g.map_wrap_height)
-        || !can_be_seen(&across, 32, MapViewLeft(), MapViewRight(), g.map_wrap_width))
+    if (!can_be_seen(&down, 16 + EVEN_MARGIN, -view.y, PICTURE_HEIGHT + EVEN_MARGIN + view.y, g.map_wrap_height)
+        || !can_be_seen(&across, 32 + EVEN_MARGIN, MapViewLeft(), MapViewRight() + EVEN_MARGIN, g.map_wrap_width))
         return;
     if (g.sprite_next >= SPRITES)
         return;

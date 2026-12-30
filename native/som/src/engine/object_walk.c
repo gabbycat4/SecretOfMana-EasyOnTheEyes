@@ -7,6 +7,7 @@
 #include "engine/map_leave.h"
 #include "engine/objects.h"
 #include "engine/weapon_touch.h"
+#include "eyes/even.h"
 #include "input/controls.h"
 #include "plus/plus.h"
 
@@ -124,7 +125,20 @@ static void ObjectWalkAnimation(ObjectStep *step)
             a->buttons = 0;
         else
             face_by_speed(a);
+        const bool ran = a->animation == HERO_RUNS;
+
         a->animation = usual_animation(step);
+        if (even_poses() && a->animation <= HERO_STANDS_ARMED)
+            switch (even_going(a, ran)) {
+            case GOING_BY_HIS_STEP:
+                break;
+            case GOING_AT_A_WALK:
+                a->animation = HERO_WALKS;
+                break;
+            case GOING_AT_A_RUN:
+                a->animation = HERO_RUNS;
+                break;
+            }
         return;
     }
 
@@ -275,9 +289,16 @@ void ObjectWalkOnGround(ObjectStep *step)
             return;
         }
         break;
-    case GROUND_STAIRS:
+    case GROUND_STAIRS: {
+        ObjectStep wanted = *step;
+
         walk_on_stairs(step);
+        if (step->across == 0 && step->down == 0 && even_poses()) {
+            ObjectWalkAnimation(&wanted);       /* he stands for four frames, but is shown going on (eyes/even.h) */
+            return;
+        }
         break;
+    }
     case GROUND_CARRIES:
         ObjectWalkAnimation(step);
         carry_along(step);

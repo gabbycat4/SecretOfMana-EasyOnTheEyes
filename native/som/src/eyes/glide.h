@@ -32,8 +32,10 @@ typedef struct GlideStep {
     bool wide[GLIDE_LAYERS];
     GlideWay layer[GLIDE_LAYERS];       /* where each stands */
     GlideWay round[GLIDE_LAYERS];       /* and after how much it comes round */
+    GlideWay layer_even[GLIDE_LAYERS];  /* so much of that is not in the game's picture (even.h) */
     bool there[FIGURES];
     GlideWay figure[FIGURES];           /* on the screen */
+    GlideWay figure_even[FIGURES];      /* the same of theirs; of nobody's, one on the ground */
 } GlideStep;
 
 bool glide_wanted(void);

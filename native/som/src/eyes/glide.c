@@ -112,21 +112,27 @@ bool glide_on(void) { return on; }
 
 GlideWay glide_layer(int layer)
 {
-    GlideWay way;
+    GlideWay way, even;
 
-    if (back == 0 || !layer_goes(layer))
+    if (!on)
         return (GlideWay){ 0, 0 };
+    even = step_ago(0)->layer_even[layer];
+    if (back == 0 || !layer_goes(layer))
+        return even;
     way = layer_way(layer);
-    return (GlideWay){ part_of(way.x), part_of(way.y) };
+    return (GlideWay){ even.x + part_of(way.x), even.y + part_of(way.y) };
 }
 
 GlideWay glide_figure(int figure)
 {
     const GlideStep *last = step_ago(0), *before = step_ago(1);
-    GlideWay under, way;
+    GlideWay under, way, even;
 
-    if (back == 0)
+    if (!on)
         return (GlideWay){ 0, 0 };
+    even = last->figure_even[figure];
+    if (back == 0)
+        return even;
     under = layer_way(last->ground);
     way = figure >= FIGURES_WANDERING ? (GlideWay){ 0, 0 } : (GlideWay){ -under.x, -under.y };
     if (figure != 0 && last->there[figure] && before->there[figure]) {
@@ -135,5 +141,5 @@ GlideWay glide_figure(int figure)
         if (!is_jump((GlideWay){ own.x - way.x, own.y - way.y }))
             way = own;
     }
-    return (GlideWay){ part_of(way.x), part_of(way.y) };
+    return (GlideWay){ even.x + part_of(way.x), even.y + part_of(way.y) };
 }

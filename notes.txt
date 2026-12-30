@@ -34,7 +34,7 @@ STEP 1b, Dec 30: DONE. She says: the shopkeepers look good
 STEP 1 ON THE REAL PC, again (Dec 30, step1b/pace2.txt, 206 s): she says the shopkeepers look good. The clock held but for one longer stop near the end (at 197 s).
   99.96 % of the steps got 4 pictures; by refreshes 99.65 %, the others in 15 short spots, which fits doors (not proven one by one). Good enough to go on.
 
-STEP 2a, EVEN PIXELS, THE MAP AND ALL WHO ARE ON IT: Dec 30, put in, not yet built or seen on the real PC
+STEP 2a, EVEN PIXELS, THE MAP AND ALL WHO ARE ON IT: DONE Dec 30
   native/som/src/eyes/glide.c, glide.h, after Chrono's. Each picture is drawn on the way from the last step but one to the last, 1/4, 2/4, 3/4, 1. Never past it.
   LAYERS go by their place on the map (Picture.stands, set in map_view.c make_layer), as the wide map is put together anew every 16 dots.
   SPRITES: each knows whose it is and where that one was put (Sprite.figure, stands_x, stands_y; SpritePutPiecesOf). Body, shadow, held thing, missiles and shots are
@@ -53,3 +53,38 @@ STEP 2a, EVEN PIXELS, THE MAP AND ALL WHO ARE ON IT: Dec 30, put in, not yet bui
   STILL AS BEFORE, on purpose: townspeople, friends and stairs go by whole dots, only smoother (step 2b); layers of half speed (2b); enemies and bosses by their fractions (2c);
     ring menu, flight, bosses on a turning ground (2c, 2d). The camera still sets out and stops at once (step 3).
   Quick saves of older builds cannot be loaded (Sprite and Picture have grown).
+
+STEP 2a ON THE REAL PC: DONE Dec 30. She says: incredible, already not straining to me barely at all. Monsters and the sword's charge were good.
+  step2a/pace3.txt, 310 s, 18,536 steps: every one got 4 pictures (100.00 %), by refreshes 99.66 %. The screen was the clock all the time.
+  She saw what was still open: the camera, the characters a bit, the stairs.
+
+STEP 2b, EVERYBODY'S EVEN WALK, AND THE STAIRS: Dec 30, put in, not yet built or seen on the real PC
+  native/som/src/eyes/even.c, even.h. Each is shown at the middle of the places he had in the last frames, as many as make whole turns of his rhythm.
+    Townspeople: about 12 frames (whole turns of Actor.pace), at most 3 1/2 dots behind.   Enemies: one turn of their pace only, as they are fought with (rest: 2c).
+    The two who follow: 8 frames, as they go a little faster than the leader and halt.      Not while they strike or cast.
+    STAIRS: the game walks 4 frames and stands 4. The leader and the GROUND (both layers) are taken over 8 frames there, so nothing is left of it. Elsewhere 1 frame:
+      the leader and the ground are where they were, with no delay. Behind stairs the 8 become 1 again by 1/8 a step (1 dot in 16 faster, not seen).
+    Layers: one that drifts evenly goes by its 256ths; one that sways or goes at half speed is evened too.
+  Kept with the game's state (KEEP), so the step run ahead leaves nothing behind. The game never asks for it: walls, talk, blows, sound as before. Off in a network game.
+  Sprites are drawn 8 dots further out than before, so that nobody is missing at the edge while the ground is shown behind.
+  TESTED (four pictures a step, run ahead on):
+    Water Palace, down its stairs: ground and leader exactly 1.00 dot in every step (before: 2 2 2 2 0 0 0 0).
+    About 130 places, random walking, 48,914 steps: nobody who stands slides (649,953 looks). Sudden changes of speed (half a dot a step or more), before and now:
+      townspeople and others 3,463 -> 278, friends 2,499 -> 883 (random play changes the leader and strikes all the time; in the palace, plain walking: 5).
+    SOM_GLIDE=0: 407 of 407 pictures bit for bit as the author's. --ahead-check: as before.
+  KNOWN: stepping onto stairs still has a short dip of speed (5 steps). The camera's own sudden start and stop is step 3.
+
+HER WORD ON STILL SOFTENING (Dec 30), for step 5: in all her games it works incredibly (Albert Odyssey: she can read a sign while walking past), but in Chrono Trigger it is not
+  as noticeable. Find out why before it is built here: compare strength, radius (window pixels) and how fast it fades with Albert Odyssey's.
+
+STEP 2b, SECOND PART (Dec 30): her video (Waterpalaceglitchandstairs.mp4). She says: the small stairs in Potos work great. Put in, not yet built or seen on the real PC
+  THE LEDGE IN THE WATER PALACE: everybody vanished in the dark parts between the waterfalls. The author's wide view again (also with SOM_GLIDE=0, not in the 4:3 view):
+    what is not part of the room is covered with a black field of the map. Those fields are black already, but lie behind people; the one laid over them lies in front.
+    Now a field with the very colour of the cover stays itself (engine/map_rooms.c, is_like_cover).
+    TESTED: her places made again: whole now. 311 maps before and after: 309 the same bit for bit, 2 repaired the same way (hair and a shadow were cut off).
+  THE FLICKER ON THE LONG STAIRS: the places were even, but the POSES were not: with every halt the game put everybody from walking to standing and back, 7 times a second.
+    (Lesson 2 of the plan: look at which pose somebody wears.) Now the heroes go on walking on stairs, and the two who follow have the pose that suits the speed they are
+    shown at: walking when the leader walks, running only when they really run (even_poses, even_going in eyes/even.c; object_walk.c).
+    This changes Actor.animation, which the game keeps: hardly more than the picture comes of it. Not with SOM_GLIDE=0, not in a network game.
+    MEASURED, the palace, 1,718 steps: changes of animation: leader 58 -> 12, the girl 77 -> 24, the sprite 84 -> 26.
+    SOM_GLIDE=0: 407 of 407 pictures as the author's. Nobody slides. --ahead-check: as before.
