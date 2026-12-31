@@ -128,17 +128,23 @@ static void ObjectWalkAnimation(ObjectStep *step)
         const bool ran = a->animation == HERO_RUNS;
 
         a->animation = usual_animation(step);
-        if (even_poses() && a->animation <= HERO_STANDS_ARMED)
+        if (even_poses() && a->animation <= HERO_STANDS_ARMED) {
+            /* Whether a player's hero runs is the game's own to say: his dash goes on only while this is HERO_RUNS (ObjectSteerHero). */
+            const bool players = a->player != 0, runs = a->animation == HERO_RUNS;
+
             switch (even_going(a, ran)) {
             case GOING_BY_HIS_STEP:
                 break;
             case GOING_AT_A_WALK:
-                a->animation = HERO_WALKS;
+                if (!players || !runs)
+                    a->animation = HERO_WALKS;
                 break;
             case GOING_AT_A_RUN:
-                a->animation = HERO_RUNS;
+                if (!players)
+                    a->animation = HERO_RUNS;
                 break;
             }
+        }
         return;
     }
 

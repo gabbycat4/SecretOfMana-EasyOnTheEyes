@@ -2,6 +2,12 @@ The Super Nintendo's Secret of Mana as a native Linux program, for people whose 
 
 **You need your own ROM of Secret of Mana (USA).** Nothing from the ROM is in the download.
 
+### New in 1.0.1
+
+- **Running works again.** In 1.0.0, a dash (hold A) fell back to walking after one step with the *Gentle* or *Soft* camera. That was our own bug, not the port's. Now it runs exactly as in the original.
+
+**Updating?** Save at an inn first. A save state may only fit the version that made it.
+
 ### What's in it
 
 - **240 pictures a second:** the world moves half a pixel at a time instead of jumping by two. Or 60, with one switch

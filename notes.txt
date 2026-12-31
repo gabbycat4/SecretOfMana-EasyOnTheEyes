@@ -338,3 +338,11 @@ README.md is new, in the style of Chrono Trigger's; the original project's is do
   It says plainly that she has not finished the game and that more bugs turned up here than in Chrono Trigger (her wish). When she is further, change "How far it has been tested" and the box at the top.
   tools/som/progress.py would write its numbers into README.md: not to be run here.
 The AppImage did not have to be made again: only words have changed since. For a later version: raise packaging/linux/VERSION, commit, push, make_appimage.sh, gh release create with the new number.
+
+## STEP 7c, THE DASH, Dec 30 (version 1.0.1)
+Found while filming the feature video: with the wide picture and the Gentle or Soft camera a dash (hold A) fell back to walking after one step.
+  Why: ObjectSteerHero goes on running only while hero->animation is HERO_RUNS, and ObjectWalkAnimation gave the leader HERO_WALKS while his shown speed was still catching up (even_going).
+  Now: for a player's hero the game alone says whether he runs (native/som/src/engine/object_walk.c). The followers' legs are as before.
+  Measured: 8 random walks with dashes in 8 places, 28,048 steps, Diagonals Original: every value logged is the original's. Running steps 1404 of 1404; before the fix 92.
+  Lesson: Actor fields that the game reads again (animation!) must never be changed for the eyes alone.
+NOT tested: by her, on the real PC.
