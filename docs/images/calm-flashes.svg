@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 376" role="img" aria-label="Chart: the original switches the ground to full white and back in every other step, Calm brightens it slowly by a third and lets it go" font-family="Inter,-apple-system,Segoe UI,Helvetica,Arial,sans-serif"><title>Chart: the original switches the ground to full white and back in every other step, Calm brightens it slowly by a third and lets it go</title><rect width="920" height="376" rx="12" fill="#191919"/>
+<text x="28.0" y="38.0" font-size="20" fill="#f2f2f0" text-anchor="start" font-weight="600">The white flicker, and its calm form</text>
+<text x="28.0" y="62.0" font-size="14" fill="#a8a7a2" text-anchor="start" font-weight="400">How far the ground goes towards white while the game flickers for one second.</text>
+<line x1="78.0" y1="306.0" x2="878.0" y2="306.0" stroke="#303030" stroke-width="1"/>
+<text x="68.0" y="311.0" font-size="13" fill="#a8a7a2" text-anchor="end" font-weight="400">0 %</text>
+<line x1="78.0" y1="222.7" x2="878.0" y2="222.7" stroke="#303030" stroke-width="1"/>
+<text x="68.0" y="227.7" font-size="13" fill="#a8a7a2" text-anchor="end" font-weight="400">50 %</text>
+<line x1="78.0" y1="139.3" x2="878.0" y2="139.3" stroke="#303030" stroke-width="1"/>
+<text x="68.0" y="144.3" font-size="13" fill="#a8a7a2" text-anchor="end" font-weight="400">100 %</text>
+<text x="78.0" y="328.0" font-size="13" fill="#a8a7a2" text-anchor="middle" font-weight="400">0.0 s</text>
+<text x="211.3" y="328.0" font-size="13" fill="#a8a7a2" text-anchor="middle" font-weight="400">0.5 s</text>
+<text x="344.7" y="328.0" font-size="13" fill="#a8a7a2" text-anchor="middle" font-weight="400">1.0 s</text>
+<text x="478.0" y="328.0" font-size="13" fill="#a8a7a2" text-anchor="middle" font-weight="400">1.5 s</text>
+<text x="611.3" y="328.0" font-size="13" fill="#a8a7a2" text-anchor="middle" font-weight="400">2.0 s</text>
+<text x="744.7" y="328.0" font-size="13" fill="#a8a7a2" text-anchor="middle" font-weight="400">2.5 s</text>
+<text x="878.0" y="328.0" font-size="13" fill="#a8a7a2" text-anchor="middle" font-weight="400">3.0 s</text>
+<text x="478.0" y="352.0" font-size="13" fill="#a8a7a2" text-anchor="middle" font-weight="400">time</text>
+<text x="78.0" y="114.0" font-size="13" fill="#a8a7a2" text-anchor="start" font-weight="400">towards white</text>
+<rect x="131.3" y="139.3" width="266.7" height="166.7" rx="3" fill="#d28e05" fill-opacity="0.3"/>
+<text x="264.7" y="164.0" font-size="14" fill="#f2f2f0" text-anchor="middle" font-weight="400">on, off, on, off:</text>
+<text x="264.7" y="184.0" font-size="14" fill="#f2f2f0" text-anchor="middle" font-weight="400">30 times a second</text>
+<polyline points="78.0,306.0 82.4,306.0 86.9,306.0 91.3,306.0 95.8,306.0 100.2,306.0 104.7,306.0 109.1,306.0 113.6,306.0 118.0,306.0 122.4,306.0 126.9,306.0 131.3,304.7 135.8,303.4 140.2,302.1 144.7,300.8 149.1,299.5 153.6,298.2 158.0,296.9 162.4,295.6 166.9,294.3 171.3,293.0 175.8,291.7 180.2,290.4 184.7,289.1 189.1,287.8 193.6,286.5 198.0,285.2 202.4,283.9 206.9,282.6 211.3,281.3 215.8,280.0 220.2,278.7 224.7,277.4 229.1,276.1 233.6,274.8 238.0,273.4 242.4,272.1 246.9,270.8 251.3,269.5 255.8,268.2 260.2,266.9 264.7,265.6 269.1,264.3 273.6,263.0 278.0,261.7 282.4,260.4 286.9,259.1 291.3,257.8 295.8,256.5 300.2,255.2 304.7,253.9 309.1,253.9 313.6,253.9 318.0,253.9 322.4,253.9 326.9,253.9 331.3,253.9 335.8,253.9 340.2,253.9 344.7,253.9 349.1,253.9 353.6,253.9 358.0,253.9 362.4,253.9 366.9,253.9 371.3,253.9 375.8,253.9 380.2,253.9 384.7,253.9 389.1,253.9 393.6,253.9 398.0,254.6 402.4,255.2 406.9,255.9 411.3,256.5 415.8,257.2 420.2,257.8 424.7,258.5 429.1,259.1 433.6,259.8 438.0,260.4 442.4,261.1 446.9,261.7 451.3,262.4 455.8,263.0 460.2,263.7 464.7,264.3 469.1,265.0 473.6,265.6 478.0,266.3 482.4,266.9 486.9,267.6 491.3,268.2 495.8,268.9 500.2,269.5 504.7,270.2 509.1,270.8 513.6,271.5 518.0,272.1 522.4,272.8 526.9,273.4 531.3,274.1 535.8,274.8 540.2,275.4 544.7,276.1 549.1,276.7 553.6,277.4 558.0,278.0 562.4,278.7 566.9,279.3 571.3,280.0 575.8,280.6 580.2,281.3 584.7,281.9 589.1,282.6 593.6,283.2 598.0,283.9 602.4,284.5 606.9,285.2 611.3,285.8 615.8,286.5 620.2,287.1 624.7,287.8 629.1,288.4 633.6,289.1 638.0,289.7 642.4,290.4 646.9,291.0 651.3,291.7 655.8,292.3 660.2,293.0 664.7,293.6 669.1,294.3 673.6,294.9 678.0,295.6 682.4,296.2 686.9,296.9 691.3,297.5 695.8,298.2 700.2,298.8 704.7,299.5 709.1,300.1 713.6,300.8 718.0,301.4 722.4,302.1 726.9,302.7 731.3,303.4 735.8,304.0 740.2,304.7 744.7,305.3 749.1,306.0 753.6,306.0 758.0,306.0 762.4,306.0 766.9,306.0 771.3,306.0 775.8,306.0 780.2,306.0 784.7,306.0 789.1,306.0 793.6,306.0 798.0,306.0 802.4,306.0 806.9,306.0 811.3,306.0 815.8,306.0 820.2,306.0 824.7,306.0 829.1,306.0 833.6,306.0 838.0,306.0 842.4,306.0 846.9,306.0 851.3,306.0 855.8,306.0 860.2,306.0 864.7,306.0 869.1,306.0 873.6,306.0 878.0,306.0" fill="none" stroke="#338ced" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="520.0" y1="33.0" x2="542.0" y2="33.0" stroke="#d28e05" stroke-width="3"/>
+<text x="550.0" y="38.0" font-size="14" fill="#f2f2f0" text-anchor="start" font-weight="400">the original</text>
+<line x1="661.2" y1="33.0" x2="683.2" y2="33.0" stroke="#338ced" stroke-width="3"/>
+<text x="691.2" y="38.0" font-size="14" fill="#f2f2f0" text-anchor="start" font-weight="400">Calm</text>
+</svg>

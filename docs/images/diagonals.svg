@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 262" role="img" aria-label="Bars: straight on 2.00, diagonally in the original 2.83, diagonally here 1.94" font-family="Inter,-apple-system,Segoe UI,Helvetica,Arial,sans-serif"><title>Bars: straight on 2.00, diagonally in the original 2.83, diagonally here 1.94</title><rect width="920" height="262" rx="12" fill="#191919"/>
+<text x="28.0" y="38.0" font-size="20" fill="#f2f2f0" text-anchor="start" font-weight="600">Walking diagonally</text>
+<text x="28.0" y="62.0" font-size="14" fill="#a8a7a2" text-anchor="start" font-weight="400">How far the leader really goes in one game step, in pixels.</text>
+<text x="28.0" y="116.0" font-size="15" fill="#f2f2f0" text-anchor="start" font-weight="400">Straight on</text>
+<rect x="210.0" y="92.0" width="400.0" height="34.0" rx="5" fill="#a8a7a2" fill-opacity="1"/>
+<text x="622.0" y="115.0" font-size="16" fill="#f2f2f0" text-anchor="start" font-weight="600">2.00</text>
+<text x="28.0" y="168.0" font-size="15" fill="#f2f2f0" text-anchor="start" font-weight="400">Diagonally, original</text>
+<rect x="210.0" y="144.0" width="565.7" height="34.0" rx="5" fill="#d28e05" fill-opacity="1"/>
+<text x="787.7" y="167.0" font-size="16" fill="#f2f2f0" text-anchor="start" font-weight="600">2.83</text>
+<text x="28.0" y="220.0" font-size="15" fill="#f2f2f0" text-anchor="start" font-weight="400">Diagonally, Even</text>
+<rect x="210.0" y="196.0" width="388.9" height="34.0" rx="5" fill="#338ced" fill-opacity="1"/>
+<text x="622.0" y="219.0" font-size="16" fill="#f2f2f0" text-anchor="start" font-weight="600">1.94</text>
+<line x1="610.0" y1="82.0" x2="610.0" y2="236.0" stroke="#f2f2f0" stroke-width="1.5" stroke-dasharray="6 5"/>
+</svg>

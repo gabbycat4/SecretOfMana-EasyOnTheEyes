@@ -327,3 +327,14 @@ AppImage (packaging/linux, as in Chrono Trigger): AppRun asks for the ROM (kdial
 Tested on the test machine: whole build; wrong, short, zipped and missing files refused with the reason, a ROM with a copier's header taken; in a real window with a real keyboard: title, loading a
   saved game, F5, F6, both lists, the card. SOM_GLIDE=0 is still the author's picture (407 of 407).
 NOT tested: the real kdialog windows, sound, a controller, the real graphics card with this compiler.
+
+
+## STEP 7a ON THE REAL PC: DONE (Dec 30)
+She says: "The app image worked great." Committed and pushed (b71af74). The AppImage was made of exactly that (sha256 1ff1cd01...).
+
+## STEP 7b, README AND RELEASE 1.0.0, Dec 30
+README.md is new, in the style of Chrono Trigger's; the original project's is docs/DECOMPILATION.md. Figures: python3 docs/readme_figures.py (docs/images, with the game's own formulas).
+  The white flicker and the earthquake are drawn as a band, not as stripes: the page is for sensitive eyes.
+  It says plainly that she has not finished the game and that more bugs turned up here than in Chrono Trigger (her wish). When she is further, change "How far it has been tested" and the box at the top.
+  tools/som/progress.py would write its numbers into README.md: not to be run here.
+The AppImage did not have to be made again: only words have changed since. For a later version: raise packaging/linux/VERSION, commit, push, make_appimage.sh, gh release create with the new number.

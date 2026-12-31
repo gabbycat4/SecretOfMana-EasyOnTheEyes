@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 376" role="img" aria-label="Chart: the softening fades to zero while walking and comes back after stopping" font-family="Inter,-apple-system,Segoe UI,Helvetica,Arial,sans-serif"><title>Chart: the softening fades to zero while walking and comes back after stopping</title><rect width="920" height="376" rx="12" fill="#191919"/>
+<text x="28.0" y="38.0" font-size="20" fill="#f2f2f0" text-anchor="start" font-weight="600">Still softening: no snap when the picture stops</text>
+<text x="28.0" y="62.0" font-size="14" fill="#a8a7a2" text-anchor="start" font-weight="400">Walking for about a second, then standing still. Calculated with the game’s own formulas.</text>
+<line x1="78.0" y1="306.0" x2="878.0" y2="306.0" stroke="#303030" stroke-width="1"/>
+<text x="68.0" y="311.0" font-size="13" fill="#a8a7a2" text-anchor="end" font-weight="400">0 %</text>
+<line x1="78.0" y1="256.0" x2="878.0" y2="256.0" stroke="#303030" stroke-width="1"/>
+<text x="68.0" y="261.0" font-size="13" fill="#a8a7a2" text-anchor="end" font-weight="400">20 %</text>
+<line x1="78.0" y1="206.0" x2="878.0" y2="206.0" stroke="#303030" stroke-width="1"/>
+<text x="68.0" y="211.0" font-size="13" fill="#a8a7a2" text-anchor="end" font-weight="400">40 %</text>
+<line x1="78.0" y1="156.0" x2="878.0" y2="156.0" stroke="#303030" stroke-width="1"/>
+<text x="68.0" y="161.0" font-size="13" fill="#a8a7a2" text-anchor="end" font-weight="400">60 %</text>
+<text x="78.0" y="328.0" font-size="13" fill="#a8a7a2" text-anchor="middle" font-weight="400">0.0 s</text>
+<text x="201.1" y="328.0" font-size="13" fill="#a8a7a2" text-anchor="middle" font-weight="400">0.3 s</text>
+<text x="324.2" y="328.0" font-size="13" fill="#a8a7a2" text-anchor="middle" font-weight="400">0.6 s</text>
+<text x="447.2" y="328.0" font-size="13" fill="#a8a7a2" text-anchor="middle" font-weight="400">0.9 s</text>
+<text x="570.3" y="328.0" font-size="13" fill="#a8a7a2" text-anchor="middle" font-weight="400">1.2 s</text>
+<text x="693.4" y="328.0" font-size="13" fill="#a8a7a2" text-anchor="middle" font-weight="400">1.5 s</text>
+<text x="816.5" y="328.0" font-size="13" fill="#a8a7a2" text-anchor="middle" font-weight="400">1.8 s</text>
+<text x="478.0" y="352.0" font-size="13" fill="#a8a7a2" text-anchor="middle" font-weight="400">time</text>
+<text x="78.0" y="114.0" font-size="13" fill="#a8a7a2" text-anchor="start" font-weight="400">how much the picture is softened</text>
+<rect x="160.1" y="126.0" width="437.6" height="180.0" rx="0" fill="#ffffff" fill-opacity="0.05"/>
+<text x="378.9" y="150.0" font-size="14" fill="#f2f2f0" text-anchor="middle" font-weight="400">walking</text>
+<text x="112.2" y="292.0" font-size="14" fill="#f2f2f0" text-anchor="middle" font-weight="400">still</text>
+<text x="809.6" y="292.0" font-size="14" fill="#f2f2f0" text-anchor="middle" font-weight="400">still</text>
+<polyline points="78.0,143.5 84.8,143.5 91.7,143.5 98.5,143.5 105.4,143.5 112.2,143.5 119.0,143.5 125.9,143.5 132.7,143.5 139.5,143.5 146.4,143.5 153.2,143.5 160.1,143.5 166.9,143.9 173.7,145.0 180.6,147.6 187.4,152.7 194.2,161.4 201.1,175.4 207.9,196.2 214.8,218.7 221.6,241.2 228.4,262.2 235.3,280.4 242.1,294.9 248.9,305.0 255.8,306.0 262.6,306.0 269.5,306.0 276.3,306.0 283.1,306.0 290.0,306.0 296.8,306.0 303.6,306.0 310.5,306.0 317.3,306.0 324.2,306.0 331.0,306.0 337.8,306.0 344.7,306.0 351.5,306.0 358.3,306.0 365.2,306.0 372.0,306.0 378.9,306.0 385.7,306.0 392.5,306.0 399.4,306.0 406.2,306.0 413.0,306.0 419.9,306.0 426.7,306.0 433.6,306.0 440.4,306.0 447.2,306.0 454.1,306.0 460.9,306.0 467.7,306.0 474.6,306.0 481.4,306.0 488.3,306.0 495.1,306.0 501.9,306.0 508.8,306.0 515.6,306.0 522.4,306.0 529.3,306.0 536.1,306.0 543.0,306.0 549.8,306.0 556.6,306.0 563.5,306.0 570.3,306.0 577.1,306.0 584.0,306.0 590.8,306.0 597.7,305.0 604.5,294.9 611.3,280.4 618.2,262.2 625.0,241.2 631.8,218.7 638.7,196.2 645.5,175.4 652.4,161.4 659.2,152.7 666.0,147.6 672.9,145.0 679.7,143.9 686.5,143.5 693.4,143.5 700.2,143.5 707.1,143.5 713.9,143.5 720.7,143.5 727.6,143.5 734.4,143.5 741.2,143.5 748.1,143.5 754.9,143.5 761.8,143.5 768.6,143.5 775.4,143.5 782.3,143.5 789.1,143.5 795.9,143.5 802.8,143.5 809.6,143.5 816.5,143.5 823.3,143.5 830.1,143.5 837.0,143.5 843.8,143.5 850.6,143.5 857.5,143.5 864.3,143.5 871.2,143.5 878.0,143.5" fill="none" stroke="#00a888" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="78.0,206.0 84.8,206.0 91.7,206.0 98.5,206.0 105.4,206.0 112.2,206.0 119.0,206.0 125.9,206.0 132.7,206.0 139.5,206.0 146.4,206.0 153.2,206.0 160.1,206.0 166.9,206.4 173.7,207.5 180.6,210.1 187.4,215.2 194.2,223.9 201.1,237.9 207.9,254.6 214.8,271.2 221.6,287.9 228.4,304.6 235.3,306.0 242.1,306.0 248.9,306.0 255.8,306.0 262.6,306.0 269.5,306.0 276.3,306.0 283.1,306.0 290.0,306.0 296.8,306.0 303.6,306.0 310.5,306.0 317.3,306.0 324.2,306.0 331.0,306.0 337.8,306.0 344.7,306.0 351.5,306.0 358.3,306.0 365.2,306.0 372.0,306.0 378.9,306.0 385.7,306.0 392.5,306.0 399.4,306.0 406.2,306.0 413.0,306.0 419.9,306.0 426.7,306.0 433.6,306.0 440.4,306.0 447.2,306.0 454.1,306.0 460.9,306.0 467.7,306.0 474.6,306.0 481.4,306.0 488.3,306.0 495.1,306.0 501.9,306.0 508.8,306.0 515.6,306.0 522.4,306.0 529.3,306.0 536.1,306.0 543.0,306.0 549.8,306.0 556.6,306.0 563.5,306.0 570.3,306.0 577.1,306.0 584.0,306.0 590.8,306.0 597.7,306.0 604.5,306.0 611.3,306.0 618.2,306.0 625.0,303.7 631.8,287.0 638.7,270.4 645.5,253.7 652.4,237.0 659.2,220.4 666.0,210.1 672.9,207.5 679.7,206.4 686.5,206.0 693.4,206.0 700.2,206.0 707.1,206.0 713.9,206.0 720.7,206.0 727.6,206.0 734.4,206.0 741.2,206.0 748.1,206.0 754.9,206.0 761.8,206.0 768.6,206.0 775.4,206.0 782.3,206.0 789.1,206.0 795.9,206.0 802.8,206.0 809.6,206.0 816.5,206.0 823.3,206.0 830.1,206.0 837.0,206.0 843.8,206.0 850.6,206.0 857.5,206.0 864.3,206.0 871.2,206.0 878.0,206.0" fill="none" stroke="#338ced" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="600.0" y1="33.0" x2="622.0" y2="33.0" stroke="#338ced" stroke-width="3"/>
+<text x="630.0" y="38.0" font-size="14" fill="#f2f2f0" text-anchor="start" font-weight="400">Medium</text>
+<line x1="695.6" y1="33.0" x2="717.6" y2="33.0" stroke="#00a888" stroke-width="3"/>
+<text x="725.6" y="38.0" font-size="14" fill="#f2f2f0" text-anchor="start" font-weight="400">Strong</text>
+</svg>

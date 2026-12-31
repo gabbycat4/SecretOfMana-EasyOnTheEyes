@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 392" role="img" aria-label="Chart: the original stands for four refreshes and then jumps two whole pixels, this version goes half a pixel in every refresh" font-family="Inter,-apple-system,Segoe UI,Helvetica,Arial,sans-serif"><title>Chart: the original stands for four refreshes and then jumps two whole pixels, this version goes half a pixel in every refresh</title><rect width="920" height="392" rx="12" fill="#191919"/>
+<text x="28.0" y="38.0" font-size="20" fill="#f2f2f0" text-anchor="start" font-weight="600">Half a pixel at a time</text>
+<text x="28.0" y="62.0" font-size="14" fill="#a8a7a2" text-anchor="start" font-weight="400">Walking for five game steps. A 240 Hz screen shows four pictures in each of them.</text>
+<line x1="78.0" y1="316.0" x2="878.0" y2="316.0" stroke="#303030" stroke-width="1"/>
+<text x="68.0" y="321.0" font-size="13" fill="#a8a7a2" text-anchor="end" font-weight="400">0</text>
+<line x1="78.0" y1="282.7" x2="878.0" y2="282.7" stroke="#303030" stroke-width="1"/>
+<text x="68.0" y="287.7" font-size="13" fill="#a8a7a2" text-anchor="end" font-weight="400">2</text>
+<line x1="78.0" y1="249.3" x2="878.0" y2="249.3" stroke="#303030" stroke-width="1"/>
+<text x="68.0" y="254.3" font-size="13" fill="#a8a7a2" text-anchor="end" font-weight="400">4</text>
+<line x1="78.0" y1="216.0" x2="878.0" y2="216.0" stroke="#303030" stroke-width="1"/>
+<text x="68.0" y="221.0" font-size="13" fill="#a8a7a2" text-anchor="end" font-weight="400">6</text>
+<line x1="78.0" y1="182.7" x2="878.0" y2="182.7" stroke="#303030" stroke-width="1"/>
+<text x="68.0" y="187.7" font-size="13" fill="#a8a7a2" text-anchor="end" font-weight="400">8</text>
+<line x1="78.0" y1="149.3" x2="878.0" y2="149.3" stroke="#303030" stroke-width="1"/>
+<text x="68.0" y="154.3" font-size="13" fill="#a8a7a2" text-anchor="end" font-weight="400">10</text>
+<text x="78.0" y="338.0" font-size="13" fill="#a8a7a2" text-anchor="middle" font-weight="400">0</text>
+<text x="238.0" y="338.0" font-size="13" fill="#a8a7a2" text-anchor="middle" font-weight="400">4</text>
+<text x="398.0" y="338.0" font-size="13" fill="#a8a7a2" text-anchor="middle" font-weight="400">8</text>
+<text x="558.0" y="338.0" font-size="13" fill="#a8a7a2" text-anchor="middle" font-weight="400">12</text>
+<text x="718.0" y="338.0" font-size="13" fill="#a8a7a2" text-anchor="middle" font-weight="400">16</text>
+<text x="878.0" y="338.0" font-size="13" fill="#a8a7a2" text-anchor="middle" font-weight="400">20</text>
+<text x="478.0" y="362.0" font-size="13" fill="#a8a7a2" text-anchor="middle" font-weight="400">pictures on the screen (1/240 second each)</text>
+<text x="78.0" y="124.0" font-size="13" fill="#a8a7a2" text-anchor="start" font-weight="400">how far the ground has moved, in pixels</text>
+<polyline points="78.0,316.0 238.0,316.0 238.0,282.7 398.0,282.7 398.0,249.3 558.0,249.3 558.0,216.0 718.0,216.0 718.0,182.7 878.0,182.7 878.0,149.3" fill="none" stroke="#d28e05" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="78.0,316.0 118.0,307.7 158.0,299.3 198.0,291.0 238.0,282.7 278.0,274.3 318.0,266.0 358.0,257.7 398.0,249.3 438.0,241.0 478.0,232.7 518.0,224.3 558.0,216.0 598.0,207.7 638.0,199.3 678.0,191.0 718.0,182.7 758.0,174.3 798.0,166.0 838.0,157.7 878.0,149.3" fill="none" stroke="#338ced" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="78.0" cy="316.0" r="4" fill="#338ced"/>
+<circle cx="118.0" cy="307.7" r="4" fill="#338ced"/>
+<circle cx="158.0" cy="299.3" r="4" fill="#338ced"/>
+<circle cx="198.0" cy="291.0" r="4" fill="#338ced"/>
+<circle cx="238.0" cy="282.7" r="4" fill="#338ced"/>
+<circle cx="278.0" cy="274.3" r="4" fill="#338ced"/>
+<circle cx="318.0" cy="266.0" r="4" fill="#338ced"/>
+<circle cx="358.0" cy="257.7" r="4" fill="#338ced"/>
+<circle cx="398.0" cy="249.3" r="4" fill="#338ced"/>
+<circle cx="438.0" cy="241.0" r="4" fill="#338ced"/>
+<circle cx="478.0" cy="232.7" r="4" fill="#338ced"/>
+<circle cx="518.0" cy="224.3" r="4" fill="#338ced"/>
+<circle cx="558.0" cy="216.0" r="4" fill="#338ced"/>
+<circle cx="598.0" cy="207.7" r="4" fill="#338ced"/>
+<circle cx="638.0" cy="199.3" r="4" fill="#338ced"/>
+<circle cx="678.0" cy="191.0" r="4" fill="#338ced"/>
+<circle cx="718.0" cy="182.7" r="4" fill="#338ced"/>
+<circle cx="758.0" cy="174.3" r="4" fill="#338ced"/>
+<circle cx="798.0" cy="166.0" r="4" fill="#338ced"/>
+<circle cx="838.0" cy="157.7" r="4" fill="#338ced"/>
+<circle cx="878.0" cy="149.3" r="4" fill="#338ced"/>
+<line x1="28.0" y1="87.0" x2="50.0" y2="87.0" stroke="#d28e05" stroke-width="3"/>
+<text x="58.0" y="92.0" font-size="14" fill="#f2f2f0" text-anchor="start" font-weight="400">60 pictures a second</text>
+<line x1="230.0" y1="87.0" x2="252.0" y2="87.0" stroke="#338ced" stroke-width="3"/>
+<text x="260.0" y="92.0" font-size="14" fill="#f2f2f0" text-anchor="start" font-weight="400">240 pictures a second</text>
+</svg>
