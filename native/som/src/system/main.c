@@ -5,6 +5,7 @@
 #include "data/data.h"
 #include "engine/map_view.h"
 #include "eyes/comfort.h"
+#include "eyes/rate.h"
 #include "eyes/even.h"
 #include "input/controls.h"
 #include "input/told.h"
@@ -149,8 +150,12 @@ static void ahead(const nshvc_input *input)
     step(told);
 }
 
+/* With 60 pictures a second each step is shown where it has come to, for as long as it lasts. */
 static void draw(float between)
 {
+    rate_picture();
+    if (comfort_of(COMFORT_PICTURES) == PICTURES_60)
+        between = 1;
     video_draw(between);
     plus_quick_draw(pause_is_open());
     touch_draw(pause_is_open());

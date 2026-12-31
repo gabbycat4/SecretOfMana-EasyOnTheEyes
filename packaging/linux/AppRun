@@ -1,0 +1,105 @@
+#!/bin/sh
+# Secret of Mana: Easy on the Eyes. The AppImage's start.
+#
+# None of the game's data is in the AppImage. At the first start it is made of the player's own cartridge (som-data), some
+# seconds' work, and kept beside the saved games:
+#   ~/.local/share/secret-of-mana-eote/          saved games, save states, settings
+#   ~/.local/share/secret-of-mana-eote/data/     game.dat
+#
+#   the AppImage                  plays; asks for the ROM if there is no data yet
+#   the AppImage ROM              makes the data of this ROM first (without a window to ask in, too)
+#   the AppImage --new-data       asks for the ROM again
+#   the AppImage --help
+HERE=$(dirname "$(readlink -f "$0")")
+HOME_OF=${XDG_DATA_HOME:-$HOME/.local/share}/secret-of-mana-eote
+DATA=$HOME_OF/data
+NAME="Secret of Mana: Easy on the Eyes"
+# Which form of the data this version reads: goes up whenever the converter makes another game.dat.
+DATA_FORM=1
+
+has() { command -v "$1" >/dev/null 2>&1; }
+# The programs of the desktop are its own: nothing of an AppImage that started this one is to reach them.
+unset LD_LIBRARY_PATH LD_PRELOAD
+
+WITH=
+if [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; then
+    case ${XDG_CURRENT_DESKTOP:-} in
+        *KDE*) for p in kdialog zenity; do has $p && { WITH=$p; break; }; done ;;
+        *) for p in zenity kdialog; do has $p && { WITH=$p; break; }; done ;;
+    esac
+fi
+
+complain() {
+    printf '%s\n' "$1" >&2
+    case $WITH in
+        zenity) zenity --error --no-markup --width=460 --title="$NAME" --text="$1" 2>/dev/null ;;
+        kdialog) kdialog --title "$NAME" --error "$1" 2>/dev/null ;;
+        *) has notify-send && notify-send "$NAME" "$1" 2>/dev/null ;;
+    esac
+    return 0
+}
+
+ask_for_rom() {                         # prints the file; fails when the player will not have it
+    welcome="Welcome to $NAME!
+
+The game needs your own Secret of Mana (USA) ROM, a .sfc or .smc file of 2 MB.
+It is asked for only once: the game takes what it needs from it. Your file is not changed."
+    case $WITH in
+        zenity)
+            zenity --info --no-markup --width=460 --title="$NAME" --ok-label="Choose the ROM" --text="$welcome" 2>/dev/null || return 1
+            zenity --file-selection --title="Choose Secret of Mana (USA)" --file-filter="Super NES ROMs | *.sfc *.smc *.SFC *.SMC" \
+                --file-filter="All files | *" 2>/dev/null ;;
+        kdialog)
+            kdialog --title "$NAME" --msgbox "$welcome" 2>/dev/null || return 1
+            kdialog --title "Choose Secret of Mana (USA)" --getopenfilename "$HOME" "*.sfc *.smc *.SFC *.SMC|Super NES ROMs" 2>/dev/null ;;
+        *)
+            complain "There is no window to ask in (neither zenity nor kdialog is installed). Start it once in a terminal with your Secret of Mana (USA) ROM behind it:
+  ${APPIMAGE:-$0} /path/to/SecretOfMana.sfc"
+            return 1 ;;
+    esac
+}
+
+make_data() {                           # ROM; the reason is in $why when it fails
+    mkdir -p "$DATA" || { why="The folder $DATA cannot be made."; return 1; }
+    why=$("$HERE/usr/bin/som-data" --check "$1" 2>&1) || return 1
+    echo "Getting the game ready. This takes some seconds."
+    rm -f "$DATA/form"
+    why=$("$HERE/usr/bin/som-data" "$1" "$DATA/game.dat" 2>&1) || return 1
+    echo $DATA_FORM > "$DATA/form"
+}
+
+rom= anew=
+case ${1:-} in
+    --help|-h) sed -n '2,/^HERE/{/^HERE/d;s/^# \{0,1\}//;p;}' "$HERE/AppRun"; exit 0 ;;
+    --new-data) anew=1; shift ;;
+    -*) ;;
+    ?*) rom=$1 anew=1; shift ;;
+esac
+
+if [ -n "$anew" ] || [ ! -s "$DATA/game.dat" ] || [ "$(cat "$DATA/form" 2>/dev/null)" != $DATA_FORM ]; then
+    if [ -n "$rom" ]; then
+        make_data "$rom" || { complain "$why"; exit 1; }
+    else
+        while :; do
+            rom=$(ask_for_rom) || exit 1
+            [ -n "$rom" ] || exit 1
+            make_data "$rom" && break
+            complain "$why"
+        done
+    fi
+fi
+
+# What the game reads beside its data goes there with every start, so that it is this version's.
+cp -f "$HERE/usr/share/secret-of-mana-eote/icon.argb" "$DATA/" || { complain "$DATA cannot be written to."; exit 1; }
+
+began=$(date +%s)
+PORT_RESDIR=$DATA "$HERE/usr/bin/secret-of-mana-eote" "$@" 2>"$HOME_OF/last-start.txt"
+ended=$?
+cat "$HOME_OF/last-start.txt" >&2
+# Gone at once: most often there is no Vulkan driver, and nobody sees what a program says without a terminal.
+if [ $ended -ne 0 ] && [ $(($(date +%s) - began)) -lt 10 ]; then
+    complain "The game could not start. It needs a graphics card with a Vulkan driver. What it said:
+
+$(tail -n 5 "$HOME_OF/last-start.txt" | cut -c1-300)"
+fi
+exit $ended

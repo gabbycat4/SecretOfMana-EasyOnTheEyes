@@ -12,7 +12,7 @@ _Static_assert((int)COMFORTS <= (int)ROWS_MOST, "each has its byte");
 
 static const char FILE_NAME[] = "eyes.sav";
 static const u8 choices[COMFORTS] = { [COMFORT_CAMERA] = 3, [COMFORT_SLANTS] = 2, [COMFORT_FLASHES] = 2, [COMFORT_SHAKING] = 3, [COMFORT_STEPS] = 2,
-                                       [COMFORT_SOFTENING] = 4 };
+                                       [COMFORT_SOFTENING] = 4, [COMFORT_PICTURES] = 2 };
 static SavedComfort chosen = { .version = FILE_VERSION };
 
 void comfort_open(void)

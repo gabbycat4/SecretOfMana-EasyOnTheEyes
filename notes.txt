@@ -311,3 +311,19 @@ Measured (test machine, no sound to be heard there): exact load in Northtown: sa
 place load against the title's own loading: same but for the clock and random numbers; place load out of an open ring, an event, with a hero down (he stands up with 1 HP), landed fields. No bright picture in between:
 dark at once, then the game's own fade. SOM_GLIDE=0 is still the author's picture (407 of 407, 501 of 501); --ahead-check says nothing. Triggers, old options and old eyes.sav: tested alone.
 NOT tested: the page with a real controller, and whether the music begins right after a yellow load.
+
+
+## STEP 6 ON THE REAL PC: DONE (Dec 30)
+She says: "it felt great, the controls didn't feel out of place to me and it looks great in the menu." Committed and pushed (f9c6ada).
+
+## STEP 7a, FRAME RATE ROW AND THE APPIMAGE, put in Dec 30, not yet seen on the real PC
+Frame rate (seventh row of the Comfort page, COMFORT_PICTURES): Smooth (usual) or 60. 60 draws every picture with between = 1: each step where it has come to, all else as before.
+  The number behind Smooth is counted (eyes/rate.c), as in Chrono Trigger. Measured: 60 is the picture of the whole step, 36 of 36. The page's rows are 14 dots high now, so that seven fit.
+AppImage (packaging/linux, as in Chrono Trigger): AppRun asks for the ROM (kdialog or zenity, or a terminal), som-data (make_data.c with the game's own converter) makes game.dat in about
+  2 seconds in ~/.local/share/secret-of-mana-eote/data. It is the same file as convert.py's from the US ROM alone (dbab5875...). US ROM only; the other languages and the uncensored pictures need
+  more ROMs and stay a matter of the developer's build. A new kind of game.dat needs DATA_FORM in AppRun raised.
+  make_appimage.sh compiles with zig's Clang 0.17.1 against glibc 2.31 (it really needs 2.27), refuses uncommitted changes, looks for the ROM's bytes in the result. 2.9 MB.
+  It is another build than native/som/build/linux/som: save states of the one are yellow or dim in the other. Same folder for saves and settings.
+Tested on the test machine: whole build; wrong, short, zipped and missing files refused with the reason, a ROM with a copier's header taken; in a real window with a real keyboard: title, loading a
+  saved game, F5, F6, both lists, the card. SOM_GLIDE=0 is still the author's picture (407 of 407).
+NOT tested: the real kdialog windows, sound, a controller, the real graphics card with this compiler.

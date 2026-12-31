@@ -8,7 +8,7 @@
 enum { COMFORT_BACK = COMFORTS };       /* what can be chosen: a row, or this */
 
 /* All that the picture depends on. */
-typedef struct ComfortLook { int chosen; int now[COMFORTS]; } ComfortLook;
+typedef struct ComfortLook { int chosen; int now[COMFORTS]; unsigned rate; } ComfortLook;
 void comfort_look(ComfortLook *look, int chosen);
 void comfort_draw(Canvas *c, const ComfortLook *look);
 

@@ -26,6 +26,7 @@ NOT_KEPT = [
     ('pause/', None, "the pause menu: the real update's alone, or drawing"),
     ('eyes/glide.c', None, 'drawing'),
     ('eyes/still.c', None, 'drawing'),
+    ('eyes/rate.c', None, 'drawing'),
     ('eyes/soar.c', {'seen', 'now_seen', 'on', 'heading_put', 'hills_put', 'rows', 'fade'}, 'drawing'),
     ('eyes/comfort.c', None, "the real update's alone"),
     ('input/bindings.c', None, "the real update's alone"),
